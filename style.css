@@ -199,6 +199,22 @@ canvas{
   color:rgba(255,233,201,.82);
 }
 
+/* ------- mensaje de WhatsApp ------- */
+.whats{
+  margin:0;
+  font-family:var(--vt);
+  font-size:clamp(9px,1.6cqw,15px);
+  line-height:1.4;
+  color:#a5ffe0;
+  text-shadow:0 1px 0 rgba(0,0,0,.55);
+}
+.whats a{
+  color:#7dffc4;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.whats a:hover,.whats a:focus-visible{color:#fff8e6}
+
 /* ------- botones ------- */
 .btn{
   font-family:var(--px);
