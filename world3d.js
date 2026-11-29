@@ -664,9 +664,37 @@
 
   function updateNpcs(elapsed, dt) {
     if (!npcs3d.length) return;
+    /* Fuera del lobby los NPCs montan a su dragón: Hipo sobre el jugador 1
+       (Chimuelo) y Astrid sobre el jugador 2 (Furia Luminosa). */
+    const riding = playMode !== 'lobby';
     let nearest = null;
     let nearestDistance = Infinity;
     for (const npc of npcs3d) {
+      if (riding) {
+        const rider = players[npc.id === 'hipo' ? 0 : 1];
+        if (!rider) continue;
+        const yaw = rider.group.rotation.y;
+        const back = 0.35;
+        npc.group.position.set(
+          rider.x + Math.sin(yaw) * back,
+          rider.group.position.y + 1.52,
+          rider.z + Math.cos(yaw) * back
+        );
+        npc.group.rotation.y = yaw + Math.PI;
+        npc.group.scale.setScalar(0.6);
+        npc.x = rider.x;
+        npc.z = rider.z;
+        npc.baseY = npc.group.position.y;
+        /* Solo ofrecen diálogo con E cuando su dragón está en tierra y quieto */
+        const moving = Math.hypot(rider.velocityX, rider.velocityZ) > 0.9;
+        npc.distance = !moving && rider.grounded ? 0.1 : Infinity;
+        if (npc.distance < nearestDistance) {
+          nearestDistance = npc.distance;
+          nearest = npc;
+        }
+        continue;
+      }
+      npc.group.scale.setScalar(0.78);
       npc.group.position.y = npc.baseY + Math.sin(elapsed * 1.7 + npc.phase) * 0.04;
       let targetX = npc.x;
       let targetZ = npc.z;
