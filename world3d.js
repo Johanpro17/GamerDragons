@@ -2087,7 +2087,7 @@
       return;
     }
     if (event.code === 'KeyM') {
-      if (!event.repeat) toggleCampaignMap();
+      if (!event.repeat && (!resultPanel || resultPanel.hidden)) toggleCampaignMap();
       return;
     }
     if (event.code === 'KeyQ' || event.code === 'KeyX') {
