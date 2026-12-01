@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐉</text></svg>">
 </head>
 <body>
@@ -296,6 +296,7 @@
         </fieldset>
       </div>
       <p class="world3d__lobby-note">Elige un aspecto para cada jugador. En modo bot, el compañero tendrá el otro dragón.</p>
+      <button class="world3d__lobby-button world3d__lobby-button--campaign" id="worldCampaignStart" type="button">MODO CAMPAÑA · 100 NIVELES</button>
       <button class="world3d__lobby-button" id="worldBotStart" type="button">1 JUGADOR + BOT</button>
       <button class="world3d__lobby-button" id="worldLocalStart" type="button">2 JUGADORES · MISMO DISPOSITIVO</button>
       <div class="world3d__lobby-divider">O JUEGA EN LÍNEA</div>
@@ -330,10 +331,26 @@
     <div class="world3d__status">
       <span class="world3d__badge" id="worldRegion">ISLAS DEL ALBA</span>
       <span class="world3d__badge" id="worldPosition">X 0 · Z 0</span>
+      <button class="world3d__map" id="worldMapButton" type="button" hidden>MAPA <kbd>M</kbd></button>
       <button class="world3d__voice" id="worldVoice" type="button" hidden aria-pressed="false">VOZ</button>
       <button class="world3d__exit" id="worldExit" type="button">SALIR <kbd>ESC</kbd></button>
     </div>
   </header>
+  <aside class="world3d__campaign" id="worldCampaign" aria-live="polite" hidden>
+    <div class="world3d__campaign-top">
+      <span id="worldCampaignLevel">NIVEL 1 · 100</span>
+      <span id="worldCampaignRegion">ISLAS DEL ALBA</span>
+    </div>
+    <p class="world3d__campaign-name" id="worldCampaignName">CLARO DEL ALBA</p>
+    <p class="world3d__campaign-objective" id="worldCampaignObjective">RESCATA LAS OVEJAS 0/3</p>
+    <div class="world3d__campaign-bar"><i id="worldCampaignBar"></i></div>
+    <p class="world3d__campaign-guide"><span class="world3d__campaign-arrow" id="worldCampaignArrow" aria-hidden="true">▲</span> <span id="worldCampaignGuide">SIGUE LA GUÍA</span></p>
+    <p class="world3d__campaign-notice" id="worldCampaignNotice" hidden></p>
+    <div class="world3d__campaign-actions">
+      <button id="worldCampaignAttack1" type="button">FUEGO J1 <kbd>Q</kbd></button>
+      <button id="worldCampaignAttack2" type="button" hidden>FUEGO J2 <kbd>X</kbd></button>
+    </div>
+  </aside>
   <div class="world3d__legend" aria-live="polite">
     <span><i class="world3d__dot world3d__dot--one"></i> JUGADOR 1</span>
     <span><i class="world3d__dot world3d__dot--two"></i> JUGADOR 2</span>
@@ -364,12 +381,47 @@
       <button class="world3d__fly" type="button" data-move="fly">VOLAR</button>
     </div>
   </div>
+  <section class="world3d__map" id="worldMap" role="dialog" aria-modal="true" aria-labelledby="worldMapTitle" hidden>
+    <div class="world3d__map-card">
+      <header class="world3d__map-head">
+        <div>
+          <p class="world3d__eyebrow">◆ guía del archipiélago ◆</p>
+          <h2 class="world3d__title" id="worldMapTitle">MAPA DE LA CAMPAÑA</h2>
+        </div>
+        <button class="world3d__map-close" id="worldMapClose" type="button" aria-label="Cerrar mapa">✕</button>
+      </header>
+      <div class="world3d__map-canvas-wrap">
+        <canvas id="worldMapCanvas" width="920" height="620" aria-label="Mapa con 100 niveles de jefes y rescates de ovejas"></canvas>
+      </div>
+      <div class="world3d__map-detail">
+        <div>
+          <p class="world3d__map-level" id="worldMapLevelTitle">ELIGE UN NIVEL</p>
+          <p class="world3d__map-info" id="worldMapInfo">Avanza por el archipiélago: derrota jefes y rescata ovejas para desbloquear los siguientes niveles.</p>
+        </div>
+        <button class="world3d__map-play" id="worldMapPlay" type="button" disabled>JUGAR</button>
+      </div>
+      <p class="world3d__map-legend">◆ JEFE · ● RESCATE · DORADO: COMPLETADO · VERDE: DISPONIBLE · GRIS: BLOQUEADO</p>
+    </div>
+  </section>
+  <section class="world3d__result" id="worldResult" role="dialog" aria-modal="true" aria-labelledby="worldResultTitle" hidden>
+    <div class="world3d__result-card">
+      <p class="world3d__eyebrow" id="worldResultEyebrow">NIVEL COMPLETADO</p>
+      <h2 class="world3d__title" id="worldResultTitle">¡VICTORIA!</h2>
+      <p class="world3d__result-text" id="worldResultText"></p>
+      <p class="world3d__result-reward" id="worldResultReward">+0 PECES</p>
+      <div class="world3d__result-actions">
+        <button class="world3d__lobby-button" id="worldResultNext" type="button">SIGUIENTE NIVEL</button>
+        <button class="world3d__lobby-button" id="worldResultMap" type="button">VER MAPA</button>
+        <button class="world3d__lobby-back" id="worldResultContinue" type="button">EXPLORAR LIBRE</button>
+      </div>
+    </div>
+  </section>
   <p class="world3d__loading" id="worldLoading" role="status">CREANDO EL MUNDO DE BLOQUES…</p>
 </section>
 
 <script src="game.js?v=2"></script>
 <script src="adventure.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script src="world3d.js?v=32"></script>
+<script src="world3d.js?v=36"></script>
 </body>
 </html>

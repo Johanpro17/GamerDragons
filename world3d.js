@@ -338,7 +338,7 @@
       roughness: 0.36
     });
     const marker = new THREE.Mesh(
-      new THREE.TorusGeometry(0.79, 0.075, 7, 18),
+      new THREE.TorusGeometry(0.95, 0.075, 7, 18),
       markerMaterial
     );
     marker.rotation.x = Math.PI / 2;
@@ -346,51 +346,135 @@
     marker.castShadow = false;
     group.add(marker);
 
-    addBox(group, darkMaterial, [0, 0.54, 0.03], [0.93, 0.52, 1.1]);
-    const bodyMesh = addBox(group, body, [0, 0.91, 0.02], [0.86, 0.78, 1.56]);
-    addBox(group, belly, [0, 0.55, -0.2], [0.64, 0.42, 0.93], false);
-    addBox(group, body, [0, 0.97, -0.91], [0.76, 0.74, 0.78]);
-    addBox(group, body, [0, 0.77, -1.37], [0.72, 0.38, 0.54]);
-    addBox(group, darkMaterial, [0, 0.68, -1.6], [0.46, 0.16, 0.19]);
-
+    /* ------- torso: pecho ancho, caderas y panza clara ------- */
+    const bodyMesh = addBox(group, body, [0, 0.95, -0.35], [0.95, 0.7, 1.1]);
+    addBox(group, body, [0, 0.93, 0.5], [0.86, 0.66, 0.8]);
+    addBox(group, belly, [0, 0.6, 0.0], [0.7, 0.5, 1.6], false);
+    addBox(group, darkMaterial, [0, 1.24, 0.05], [0.6, 0.14, 1.5]);
     for (const sign of [-1, 1]) {
-      addBox(group, darkMaterial, [sign * 0.28, 1.44, -0.87], [0.16, 0.42, 0.2])
-        .rotation.z = sign * -0.24;
-      addBox(group, white, [sign * 0.29, 1.12, -1.272], [0.23, 0.24, 0.1], false);
-      addBox(group, eye, [sign * 0.29, 1.12, -1.333], [0.11, 0.16, 0.06], false);
-
-      const wingRoot = new THREE.Group();
-      wingRoot.position.set(sign * 0.39, 1.15, 0.12);
-      group.add(wingRoot);
-      const membrane = addBox(wingRoot, wing, [sign * 0.64, 0, 0.25], [1.32, 0.095, 0.87]);
-      membrane.rotation.x = 0.04;
-      addBox(wingRoot, darkMaterial, [sign * 1.17, 0.02, 0.72], [0.32, 0.09, 0.34]);
-      addBox(wingRoot, wing, [sign * 0.55, 0.03, 0.91], [0.56, 0.09, 0.37]);
-
-      const leg = new THREE.Group();
-      leg.position.set(sign * 0.3, 0.48, sign < 0 ? 0.52 : -0.46);
-      group.add(leg);
-      addBox(leg, body, [0, -0.02, 0], [0.32, 0.4, 0.38]);
-      addBox(leg, darkMaterial, [0, -0.26, -0.08], [0.4, 0.16, 0.5]);
-      for (const toe of [-1, 0, 1]) {
-        addBox(leg, claw, [toe * 0.115, -0.3, -0.27], [0.075, 0.07, 0.1], false);
-      }
-      group.userData[sign < 0 ? 'leftWing' : 'rightWing'] = wingRoot;
-      group.userData[sign < 0 ? 'leftLeg' : 'rightLeg'] = leg;
+      addBox(group, body, [sign * 0.42, 1.14, -0.15], [0.3, 0.34, 0.55]);
     }
 
+    /* ------- cuello largo de dragón ------- */
+    addBox(group, body, [0, 1.15, -0.95], [0.62, 0.5, 0.5]);
+    addBox(group, body, [0, 1.32, -1.28], [0.52, 0.46, 0.45]);
+    addBox(group, body, [0, 1.45, -1.55], [0.44, 0.42, 0.4]);
+    addBox(group, belly, [0, 0.98, -1.12], [0.4, 0.3, 0.62], false);
+
+    /* ------- cabeza: cráneo, hocico, mandíbula, ojos y cuernos ------- */
+    addBox(group, body, [0, 1.5, -1.85], [0.58, 0.5, 0.5]);
+    addBox(group, body, [0, 1.4, -2.2], [0.4, 0.3, 0.45]);
+    addBox(group, darkMaterial, [0, 1.23, -2.13], [0.34, 0.1, 0.44]);
+    addBox(group, body, [0, 1.14, -2.15], [0.34, 0.13, 0.42]);
+    addBox(group, darkMaterial, [0, 1.5, -2.39], [0.2, 0.09, 0.1], false);
+    for (const sign of [-1, 1]) {
+      addBox(group, white, [sign * 0.26, 1.6, -1.95], [0.2, 0.24, 0.16], false);
+      addBox(group, eye, [sign * 0.3, 1.6, -2.0], [0.1, 0.16, 0.08], false);
+      addBox(group, darkMaterial, [sign * 0.24, 1.75, -1.9], [0.26, 0.1, 0.34], false);
+      for (let i = 0; i < 3; i++) {
+        addBox(group, white, [sign * 0.16, 1.19, -2.02 - i * 0.12], [0.07, 0.1, 0.07], false);
+      }
+      const horn = addBox(group, darkMaterial, [sign * 0.18, 1.78, -1.66], [0.14, 0.42, 0.16]);
+      horn.rotation.x = 0.6;
+      const smallHorn = addBox(group, darkMaterial, [sign * 0.3, 1.66, -1.72], [0.1, 0.26, 0.11]);
+      smallHorn.rotation.x = 0.8;
+      const ear = addBox(group, darkMaterial, [sign * 0.34, 1.56, -1.7], [0.18, 0.22, 0.06]);
+      ear.rotation.y = sign * 0.6;
+    }
+
+    /* ------- espinas del cuello y el lomo ------- */
+    const backSpikes = [
+      [0, 1.68, -1.5, 0.14, 0.24, 0.14],
+      [0, 1.56, -1.24, 0.15, 0.24, 0.15],
+      [0, 1.42, -0.92, 0.16, 0.24, 0.16],
+      [0, 1.36, -0.55, 0.17, 0.24, 0.17],
+      [0, 1.36, 0.85, 0.15, 0.2, 0.15]
+    ];
+    for (const [sx, sy, sz, sw, sh, sd] of backSpikes) {
+      addBox(group, darkMaterial, [sx, sy, sz], [sw, sh, sd]).rotation.x = 0.5;
+    }
+
+    /* ------- alas de verdadero dragón: brazo, dedos y membrana ------- */
+    for (const sign of [-1, 1]) {
+      const wingRoot = new THREE.Group();
+      wingRoot.position.set(sign * 0.5, 1.28, -0.15);
+      group.add(wingRoot);
+      const wingPart = (material, x, y, z, w, h, d, shadow = true) =>
+        addBox(wingRoot, material, [sign * x, y, z], [w, h, d], shadow);
+      // brazo: hombro → codo → muñeca → garra
+      const humerus = wingPart(darkMaterial, 0.4, 0.12, 0, 0.75, 0.18, 0.24);
+      humerus.rotation.z = sign * 0.12;
+      wingPart(darkMaterial, 0.78, 0.17, 0, 0.16, 0.16, 0.18);
+      const forearm = wingPart(darkMaterial, 1.12, 0.2, 0, 0.6, 0.15, 0.2);
+      forearm.rotation.z = sign * 0.08;
+      wingPart(darkMaterial, 1.44, 0.22, 0, 0.14, 0.14, 0.16);
+      wingPart(claw, 1.6, 0.24, -0.1, 0.18, 0.1, 0.14);
+      // membrana en capas con borde posterior festoneado
+      wingPart(wing, 1.45, 0, 0.4, 0.5, 0.06, 0.8, false);
+      wingPart(wing, 1.05, 0.02, 0.55, 0.55, 0.06, 1.1, false);
+      wingPart(wing, 0.6, 0.04, 0.55, 0.5, 0.06, 1.05, false);
+      wingPart(wing, 0.4, 0.06, 0.4, 0.3, 0.06, 0.8, false);
+      // dedos del ala que abren el abanico
+      const fingers = [
+        [1.375, 0.495, 1.0, -0.15],
+        [1.09, 0.571, 1.3, -0.5],
+        [0.737, 0.495, 1.5, -0.85],
+        [0.684, 0.181, 1.0, -1.2]
+      ];
+      for (const [fx, fz, flen, fa] of fingers) {
+        const finger = wingPart(darkMaterial, fx, 0.16, fz, 0.13, 0.09, flen);
+        finger.rotation.y = sign * fa;
+      }
+      group.userData[sign < 0 ? 'leftWing' : 'rightWing'] = wingRoot;
+    }
+
+    /* ------- cuatro patas: traseras y delanteras ------- */
+    const legDefs = [
+      ['leftLeg', -0.45, 0.55, true],
+      ['rightLeg', 0.45, 0.55, true],
+      ['frontLeftLeg', -0.44, -0.55, false],
+      ['frontRightLeg', 0.44, -0.55, false]
+    ];
+    for (const [key, lx, lz, hind] of legDefs) {
+      const leg = new THREE.Group();
+      leg.position.set(lx, 0.9, lz);
+      group.add(leg);
+      if (hind) {
+        addBox(leg, body, [0, -0.05, 0], [0.36, 0.55, 0.6]);
+        addBox(leg, darkMaterial, [0, -0.45, 0.05], [0.26, 0.4, 0.3]);
+        addBox(leg, darkMaterial, [0, -0.8, 0], [0.3, 0.2, 0.45]);
+        for (const toe of [-1, 0, 1]) {
+          addBox(leg, claw, [toe * 0.1, -0.84, -0.25], [0.08, 0.1, 0.14], false);
+        }
+      } else {
+        addBox(leg, body, [0, -0.1, 0], [0.3, 0.5, 0.45]);
+        addBox(leg, darkMaterial, [0, -0.5, 0.02], [0.22, 0.45, 0.26]);
+        addBox(leg, darkMaterial, [0, -0.8, 0.02], [0.26, 0.18, 0.4]);
+        for (const toe of [-1, 0, 1]) {
+          addBox(leg, claw, [toe * 0.09, -0.83, -0.22], [0.07, 0.09, 0.13], false);
+        }
+      }
+      group.userData[key] = leg;
+    }
+
+    /* ------- cola larga con aleta ------- */
     const tail = new THREE.Group();
-    tail.position.set(0, 0.76, 0.74);
+    tail.position.set(0, 1.0, 0.85);
     group.add(tail);
-    addBox(tail, darkMaterial, [0, 0, 0.42], [0.44, 0.37, 0.9]);
-    addBox(tail, body, [0, 0, 0.97], [0.28, 0.25, 0.67]);
+    addBox(tail, body, [0, -0.05, 0.35], [0.5, 0.45, 0.7]);
+    addBox(tail, body, [0, -0.1, 0.95], [0.36, 0.34, 0.55]);
+    addBox(tail, body, [0, -0.14, 1.42], [0.26, 0.26, 0.45]);
+    addBox(tail, darkMaterial, [0, -0.17, 1.8], [0.18, 0.18, 0.35]);
     const finMaterial = makeMaterial(id === 0 ? '#e66c58' : '#83dce4');
-    const fin = addBox(tail, finMaterial, [0, 0.03, 1.41], [0.7, 0.18, 0.44]);
+    const fin = addBox(tail, finMaterial, [0, -0.14, 2.1], [0.6, 0.16, 0.4]);
     fin.rotation.y = Math.PI / 4;
+    for (const [sy, sz, sh] of [[0.24, 0.35, 0.16], [0.16, 0.9, 0.14], [0.08, 1.35, 0.12]]) {
+      addBox(tail, darkMaterial, [0, sy, sz], [0.13, sh, 0.13]).rotation.x = 0.5;
+    }
 
     const collarMaterial = makeMaterial(markerColor);
-    const collar = addBox(group, collarMaterial, [0, 0.78, 0.83], [0.48, 0.32, 0.2]);
-    collar.rotation.z = Math.PI / 4;
+    const collar = addBox(group, collarMaterial, [0, 1.3, -0.6], [0.58, 0.16, 0.26]);
+    collar.rotation.x = -0.12;
     group.userData.tail = tail;
     group.userData.body = bodyMesh;
     group.userData.appearanceMaterials = {
@@ -411,7 +495,7 @@
     group.userData.glow = glow;
 
     group.scale.setScalar(1.22);
-    const x = id === 0 ? -1.5 : 1.5;
+    const x = id === 0 ? -2.4 : 2.4;
     const z = 0;
     group.position.set(x, groundAt(x, z), z);
 
@@ -1160,6 +1244,8 @@
       worldHint.innerHTML = '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + <kbd>ESPACIO</kbd> · <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> + <kbd>ENTER</kbd> · <kbd>F/R</kbd>';
     }
     if (mode === 'online-host') inviteStatus.textContent = 'Esperando al jugador 2…';
+    if (worldMapButton) worldMapButton.hidden = false;
+    if (worldHint) worldHint.innerHTML += ' · <kbd>Q</kbd>/<kbd>X</kbd> FUEGO · <kbd>M</kbd> MAPA';
 
     if (mode === 'online-host' || mode === 'online-client') {
       resetRemoteVoice();
@@ -1534,6 +1620,8 @@
     }
     try {
       if (!renderer) buildWorld();
+      resetCampaignUi();
+      resetPlayerSpawns();
       isOpen = true;
       root.classList.add('is-open');
       lobby.hidden = false;
@@ -1574,6 +1662,7 @@
     if (!isOpen) return;
     isOpen = false;
     cancelAnimationFrame(frame);
+    resetCampaignUi();
     closeOnlineSession();
     heldKeys.clear();
     touchButtons.clear();
@@ -1744,13 +1833,19 @@
     }
 
     const wingMotion = Math.sin(elapsed * (moving || input.fly ? 11 : 2.3) + player.id * Math.PI) *
-      (moving || input.fly ? 0.48 : 0.13);
-    player.group.userData.leftWing.rotation.x = wingMotion;
-    player.group.userData.rightWing.rotation.x = -wingMotion;
-    player.group.userData.leftWing.rotation.z = moving ? -0.11 : 0;
-    player.group.userData.rightWing.rotation.z = moving ? 0.11 : 0;
-    player.group.userData.leftLeg.rotation.x = moving ? Math.sin(player.walkTime * 8) * 0.43 : 0;
-    player.group.userData.rightLeg.rotation.x = moving ? -Math.sin(player.walkTime * 8) * 0.43 : 0;
+      (moving || input.fly ? 0.55 : 0.14);
+    /* Aleteo real: rotation.z sube/baja las alas (espejado en cada lado) y
+       rotation.x inclina el ala al batir, como un dragón de verdad. */
+    const wingLift = wingMotion + (moving ? 0.1 : 0);
+    player.group.userData.leftWing.rotation.z = -wingLift;
+    player.group.userData.rightWing.rotation.z = wingLift;
+    player.group.userData.leftWing.rotation.x = wingMotion * 0.3;
+    player.group.userData.rightWing.rotation.x = wingMotion * 0.3;
+    const swing = moving ? Math.sin(player.walkTime * 8) * 0.4 : 0;
+    player.group.userData.leftLeg.rotation.x = swing;
+    player.group.userData.rightLeg.rotation.x = -swing;
+    player.group.userData.frontLeftLeg.rotation.x = -swing;
+    player.group.userData.frontRightLeg.rotation.x = swing;
     player.group.userData.tail.rotation.y = Math.sin(elapsed * 2.2 + player.id) * 0.2;
     player.group.userData.body.scale.y = 1 + Math.sin(elapsed * 2.3 + player.id * 1.6) * 0.018;
   }
@@ -1769,9 +1864,11 @@
       player.yaw += angleDelta * smooth;
       player.group.rotation.y = player.yaw;
       player.grounded = state.grounded;
-      player.group.userData.leftWing.rotation.x +=
-        (state.wing - player.group.userData.leftWing.rotation.x) * smooth;
-      player.group.userData.rightWing.rotation.x = -player.group.userData.leftWing.rotation.x;
+      player.group.userData.leftWing.rotation.z +=
+        (state.wing - player.group.userData.leftWing.rotation.z) * smooth;
+      player.group.userData.rightWing.rotation.z = -player.group.userData.leftWing.rotation.z;
+      player.group.userData.leftWing.rotation.x = -player.group.userData.leftWing.rotation.z * 0.3;
+      player.group.userData.rightWing.rotation.x = player.group.userData.leftWing.rotation.x;
     }
   }
 
@@ -1870,7 +1967,7 @@
           z: player.z,
           yaw: player.yaw,
           grounded: player.grounded,
-          wing: player.group.userData.leftWing.rotation.x,
+          wing: player.group.userData.leftWing.rotation.z,
           character: player.group.userData.character
         }))
       });
@@ -1905,6 +2002,7 @@
     updateWildlife(elapsed, dt);
     updateCrystals(elapsed, dt);
     updateNpcs(elapsed, dt);
+    updateCampaign(dt, elapsed);
 
     hudTimer += dt;
     if (hudTimer >= 0.14) {
@@ -1971,12 +2069,31 @@
     if (!isOpen) return;
     const allowed = [
       'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyE', 'Space', 'KeyF', 'KeyR',
+      'KeyM', 'KeyQ', 'KeyX',
       'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'
     ];
     if (!allowed.includes(event.code)) return;
     event.preventDefault();
     if (event.code === 'Escape') {
+      if (campaignMapOpen) {
+        closeCampaignMap();
+        return;
+      }
+      if (resultPanel && !resultPanel.hidden) {
+        hideCampaignResult();
+        return;
+      }
       closeWorld();
+      return;
+    }
+    if (event.code === 'KeyM') {
+      if (!event.repeat) toggleCampaignMap();
+      return;
+    }
+    if (event.code === 'KeyQ' || event.code === 'KeyX') {
+      if (!event.repeat && campaign) {
+        campaignAttack(event.code === 'KeyX' ? 1 : 0);
+      }
       return;
     }
     if (event.code === 'KeyE') {
@@ -2061,6 +2178,1052 @@
     document.getElementById('worldHint').textContent = 'W A S D + ESPACIO · F VOLAR';
   });
 
+  /* ============================================================
+     CAMPAÑA 3D · 100 NIVELES (jefes y rescate de ovejas)
+     ============================================================ */
+  const CAMPAIGN_KEY = 'dragon.campaign.v1';
+  const CAMPAIGN_TOTAL = 100;
+  const CAMPAIGN_REGIONS = [
+    { name: 'Islas del Alba', color: '#8fd6a0', boss: 'Gronckle de Musgo' },
+    { name: 'Bosque Susurrante', color: '#6fbf73', boss: 'Nadder Sombrío' },
+    { name: 'Cañón de Jade', color: '#63c6a5', boss: 'Terrible de Jade' },
+    { name: 'Pantano de Niebla', color: '#7fa6c9', boss: 'Zippleback de Niebla' },
+    { name: 'Picos Helados', color: '#9ad9ee', boss: 'Yeti Alahelada' },
+    { name: 'Desierto de Brasas', color: '#e2b56b', boss: 'Monstruo de Arena' },
+    { name: 'Ruinas Antiguas', color: '#b79bd6', boss: 'Guardián de Piedra' },
+    { name: 'Mar de Nubes', color: '#8bc8e8', boss: 'Rayo de Tormenta' },
+    { name: 'Volcán Dormido', color: '#e58b63', boss: 'Furia de Magma' },
+    { name: 'Reino del Dragón', color: '#ffd166', boss: 'Rey Ala de Fuego' }
+  ];
+  const CAMPAIGN_A = ['Claro', 'Cañón', 'Lago', 'Colina', 'Cueva', 'Valle', 'Costa', 'Bosque', 'Pico', 'Isla'];
+  const CAMPAIGN_B = ['del Alba', 'de Cristal', 'de los Susurros', 'de Jade', 'de Niebla', 'de Hielo', 'de Brasas', 'de las Ruinas', 'de las Nubes', 'del Dragón'];
+
+  function campaignPlaceName(index) {
+    return `${CAMPAIGN_A[index % 10]} ${CAMPAIGN_B[Math.floor(index / 10)]}`;
+  }
+
+  function campaignLevel(index) {
+    const i = Math.max(0, Math.min(CAMPAIGN_TOTAL - 1, Math.floor(index)));
+    const regionIndex = Math.floor(i / 10);
+    const region = CAMPAIGN_REGIONS[regionIndex];
+    const within = i % 10;
+    const isBoss = within === 4 || within === 9;
+    const t = (i + 1) / CAMPAIGN_TOTAL;
+    const angle = t * Math.PI * 6.4 + 0.4;
+    const radius = 26 + t * 430;
+    return {
+      index: i,
+      number: i + 1,
+      regionIndex,
+      region,
+      name: campaignPlaceName(i),
+      type: isBoss ? 'boss' : 'sheep',
+      x: Math.cos(angle) * radius,
+      z: Math.sin(angle) * radius - 220,
+      bossHp: 80 + i * 13 + regionIndex * 40,
+      sheep: Math.min(9, 3 + (i % 4) + Math.floor(i / 18)),
+      reward: 2 + Math.floor(i / 12) + (isBoss ? 3 : 1)
+    };
+  }
+
+  const campaignLevels = Array.from({ length: CAMPAIGN_TOTAL }, (_, i) => campaignLevel(i));
+  const campaignBounds = (() => {
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const level of campaignLevels) {
+      minX = Math.min(minX, level.x);
+      maxX = Math.max(maxX, level.x);
+      minZ = Math.min(minZ, level.z);
+      maxZ = Math.max(maxZ, level.z);
+    }
+    return { minX, maxX, minZ, maxZ };
+  })();
+
+  function loadCampaignState() {
+    const base = { v: 1, unlocked: 1, completed: {}, fish: 0 };
+    try {
+      const raw = localStorage.getItem(CAMPAIGN_KEY);
+      if (!raw) return base;
+      const data = JSON.parse(raw);
+      if (!data || data.v !== 1) return base;
+      base.unlocked = Math.max(1, Math.min(CAMPAIGN_TOTAL, Math.floor(data.unlocked) || 1));
+      base.fish = Math.max(0, Math.floor(data.fish) || 0);
+      if (data.completed && typeof data.completed === 'object') {
+        for (const key of Object.keys(data.completed)) {
+          const number = Math.floor(Number(key));
+          if (number >= 1 && number <= CAMPAIGN_TOTAL && data.completed[key]) {
+            base.completed[number] = true;
+          }
+        }
+      }
+    } catch (e) { /* datos corruptos: empezar de cero */ }
+    return base;
+  }
+
+  const campaignState = loadCampaignState();
+
+  function saveCampaignState() {
+    campaignState.v = 1;
+    try {
+      localStorage.setItem(CAMPAIGN_KEY, JSON.stringify(campaignState));
+    } catch (e) { /* modo privado */ }
+  }
+
+  function campaignCompleted(level) {
+    return Boolean(campaignState.completed[level.number]);
+  }
+
+  function campaignUnlocked(level) {
+    return level.number <= campaignState.unlocked;
+  }
+
+  let campaign = null;
+  let campaignEntities = [];
+  let campaignFlames = [];
+  let campaignMarker = null;
+  let campaignSelected = null;
+  let campaignMapOpen = false;
+
+  const campaignHud = document.getElementById('worldCampaign');
+  const campaignLevelLabel = document.getElementById('worldCampaignLevel');
+  const campaignRegionLabel = document.getElementById('worldCampaignRegion');
+  const campaignNameLabel = document.getElementById('worldCampaignName');
+  const campaignObjective = document.getElementById('worldCampaignObjective');
+  const campaignBarWrap = document.querySelector('.world3d__campaign-bar');
+  const campaignBar = document.getElementById('worldCampaignBar');
+  const campaignArrow = document.getElementById('worldCampaignArrow');
+  const campaignGuideText = document.getElementById('worldCampaignGuide');
+  const campaignNotice = document.getElementById('worldCampaignNotice');
+  const worldMapButton = document.getElementById('worldMapButton');
+  const campaignStartButton = document.getElementById('worldCampaignStart');
+  const campaignAttackButton1 = document.getElementById('worldCampaignAttack1');
+  const campaignAttackButton2 = document.getElementById('worldCampaignAttack2');
+  const mapPanel = document.getElementById('worldMap');
+  const mapCanvas = document.getElementById('worldMapCanvas');
+  const mapCloseButton = document.getElementById('worldMapClose');
+  const mapLevelTitle = document.getElementById('worldMapLevelTitle');
+  const mapInfo = document.getElementById('worldMapInfo');
+  const mapPlayButton = document.getElementById('worldMapPlay');
+  const resultPanel = document.getElementById('worldResult');
+  const resultEyebrow = document.getElementById('worldResultEyebrow');
+  const resultTitle = document.getElementById('worldResultTitle');
+  const resultText = document.getElementById('worldResultText');
+  const resultReward = document.getElementById('worldResultReward');
+  const resultNextButton = document.getElementById('worldResultNext');
+  const resultMapButton = document.getElementById('worldResultMap');
+  const resultContinueButton = document.getElementById('worldResultContinue');
+
+  function disposeGroup(group) {
+    group.traverse((object) => {
+      if (!object.isMesh) return;
+      if (object.geometry) object.geometry.dispose();
+      const material = object.material;
+      if (Array.isArray(material)) material.forEach((item) => item && item.dispose());
+      else if (material) material.dispose();
+    });
+  }
+
+  function makeCampaignBoss(level, x, z) {
+    const palettes = [
+      ['#3d6b4f', '#254734', '#d8ff8a', '#c8b273'],
+      ['#4a6b3a', '#2c4423', '#c1ff69', '#8f7a4a'],
+      ['#3a6b6b', '#224040', '#85efff', '#9fd6c0'],
+      ['#4a5f7a', '#2b3b4e', '#a5d8ff', '#7f96b3'],
+      ['#6b7f9a', '#3e4d63', '#c1f0ff', '#b9d9ec'],
+      ['#8a6b3a', '#5a4522', '#ffd166', '#d9b36b'],
+      ['#6b5a7a', '#42324e', '#ff9de2', '#a88fc0'],
+      ['#3a5f7a', '#223b4e', '#9dff8a', '#7aa9c9'],
+      ['#7a3f2f', '#4e2419', '#ff985b', '#e07a4a'],
+      ['#7a3a3a', '#4e1f1f', '#ffe066', '#e8b34a']
+    ];
+    const palette = palettes[level.regionIndex % palettes.length];
+    const main = makeMaterial(palette[0], { roughness: 0.72 });
+    const dark = makeMaterial(palette[1], { roughness: 0.78 });
+    const eye = makeMaterial(palette[2], { emissive: palette[2], emissiveIntensity: 0.85, roughness: 0.3 });
+    const spike = makeMaterial(palette[3], { roughness: 0.55 });
+    const white = makeMaterial('#fff6d8', { roughness: 0.4 });
+    const claw = makeMaterial('#e9e3c8', { roughness: 0.5 });
+    const group = new THREE.Group();
+    scene.add(group);
+
+    /* torso y placas del pecho */
+    addBox(group, main, [0, 2.35, 0.2], [2.4, 1.9, 3.0]);
+    addBox(group, main, [0, 2.7, -0.95], [2.7, 1.7, 1.6]);
+    addBox(group, dark, [0, 1.45, 0.2], [2.05, 0.5, 2.8], false);
+    for (let i = 0; i < 3; i++) {
+      addBox(group, spike, [0, 1.5 - i * 0.12, 1.0 - i * 0.6], [1.6 - i * 0.2, 0.16, 0.42], false);
+    }
+
+    /* cuello y cabeza con cuernos */
+    addBox(group, main, [0, 3.05, -2.05], [1.5, 1.4, 1.4]);
+    addBox(group, main, [0, 3.55, -2.9], [1.15, 1.1, 1.15]);
+    addBox(group, main, [0, 3.95, -3.65], [1.55, 1.2, 1.5]);
+    addBox(group, main, [0, 3.75, -4.55], [0.95, 0.68, 0.9]);
+    addBox(group, dark, [0, 3.42, -4.6], [0.98, 0.34, 0.94], false);
+    addBox(group, white, [0, 3.62, -4.99], [0.5, 0.18, 0.1], false);
+    for (const sign of [-1, 1]) {
+      addBox(group, eye, [sign * 0.42, 4.05, -4.18], [0.2, 0.24, 0.12], false);
+      addBox(group, dark, [sign * 0.5, 4.35, -3.9], [0.22, 0.28, 0.34], false);
+      const horn = addBox(group, spike, [sign * 0.55, 4.3, -3.35], [0.2, 0.7, 0.22]);
+      horn.rotation.z = sign * 0.5;
+      horn.rotation.x = 0.4;
+      const ear = addBox(group, dark, [sign * 0.68, 4.05, -3.5], [0.28, 0.3, 0.1]);
+      ear.rotation.y = sign * 0.7;
+    }
+
+    /* espinas del lomo */
+    for (let i = 0; i < 7; i++) {
+      addBox(group, spike, [0, 3.45 + i * 0.16, 1.35 - i * 0.55], [0.26, 0.55 - i * 0.03, 0.26])
+        .rotation.x = 0.45;
+    }
+
+    /* cuatro patas */
+    const legs = [];
+    for (const [lx, lz] of [[-0.95, 1.05], [0.95, 1.05], [-0.95, -0.85], [0.95, -0.85]]) {
+      const leg = new THREE.Group();
+      leg.position.set(lx, 1.35, lz);
+      group.add(leg);
+      addBox(leg, main, [0, -0.35, 0], [0.6, 1.3, 0.7]);
+      addBox(leg, dark, [0, -1.15, 0], [0.5, 0.5, 0.62]);
+      addBox(leg, claw, [0, -1.38, -0.12], [0.62, 0.2, 0.85], false);
+      legs.push(leg);
+    }
+
+    /* cola */
+    addBox(group, main, [0, 2.0, 2.1], [1.1, 0.9, 1.5]);
+    addBox(group, main, [0, 1.7, 3.15], [0.75, 0.65, 1.1]);
+    addBox(group, dark, [0, 1.45, 3.9], [0.5, 0.45, 0.8]);
+    addBox(group, spike, [0, 1.55, 4.4], [0.9, 0.2, 0.6]);
+
+    /* alas cortas de jefe */
+    const wings = [];
+    for (const sign of [-1, 1]) {
+      const wing = new THREE.Group();
+      wing.position.set(sign * 1.0, 3.05, -0.5);
+      group.add(wing);
+      addBox(wing, dark, [sign * 0.55, 0.15, 0], [1.15, 0.24, 0.32]);
+      addBox(wing, dark, [sign * 1.15, 0.25, -0.35], [0.9, 0.2, 0.26]);
+      addBox(wing, main, [sign * 0.9, 0.05, 0.55], [1.5, 0.16, 1.4], false);
+      addBox(wing, main, [sign * 1.35, 0.08, 0.95], [0.7, 0.14, 0.8], false);
+      wings.push(wing);
+    }
+
+    const scale = 0.95 + level.regionIndex * 0.05;
+    group.scale.setScalar(scale);
+    group.position.set(x, groundAt(x, z), z);
+    return {
+      kind: 'boss',
+      name: level.region.boss,
+      group,
+      x,
+      z,
+      hp: level.bossHp,
+      maxHp: level.bossHp,
+      radius: 3.2 * scale,
+      height: 5.4 * scale,
+      attackCd: 1.6,
+      dead: false,
+      legs,
+      wings
+    };
+  }
+
+  function makeCampaignSheep(x, z, seed) {
+    const group = new THREE.Group();
+    scene.add(group);
+    const wool = makeMaterial('#f7f3e6', { roughness: 0.94 });
+    const woolShade = makeMaterial('#d9d3c0', { roughness: 0.95 });
+    const face = makeMaterial('#3b3f46', { roughness: 0.8 });
+    const hoof = makeMaterial('#2a2d33', { roughness: 0.7 });
+    addBox(group, wool, [0, 0.95, 0], [1.0, 0.85, 1.35]);
+    addBox(group, woolShade, [0, 1.35, 0.1], [0.86, 0.4, 1.05], false);
+    addBox(group, wool, [0, 1.05, 0.62], [0.72, 0.6, 0.5]);
+    addBox(group, face, [0, 1.0, -0.78], [0.6, 0.6, 0.6]);
+    addBox(group, face, [0, 0.78, -0.86], [0.44, 0.2, 0.4], false);
+    addBox(group, wool, [-0.34, 1.18, -0.72], [0.2, 0.24, 0.16], false);
+    addBox(group, wool, [0.34, 1.18, -0.72], [0.2, 0.24, 0.16], false);
+    for (const [lx, lz] of [[-0.3, 0.42], [0.3, 0.42], [-0.3, -0.42], [0.3, -0.42]]) {
+      addBox(group, hoof, [lx, 0.3, lz], [0.18, 0.6, 0.2], false);
+    }
+    const baseY = groundAt(x, z);
+    group.position.set(x, baseY, z);
+    group.rotation.y = seed * Math.PI * 2;
+    return { kind: 'sheep', group, x, z, baseY, phase: seed * 6.28, rescued: false };
+  }
+
+  function makeCampaignVillager(x, z, tunicHex, helmetHex) {
+    const group = new THREE.Group();
+    scene.add(group);
+    const skin = makeMaterial('#f2c9a0', { roughness: 0.8 });
+    const tunic = makeMaterial(tunicHex, { roughness: 0.85 });
+    const dark = makeMaterial('#3a2a1c', { roughness: 0.9 });
+    const helmet = makeMaterial(helmetHex, { roughness: 0.45 });
+    addBox(group, tunic, [0, 1.0, 0], [0.75, 1.0, 0.45]);
+    addBox(group, dark, [-0.18, 0.35, 0], [0.24, 0.7, 0.26]);
+    addBox(group, dark, [0.18, 0.35, 0], [0.24, 0.7, 0.26]);
+    addBox(group, skin, [-0.44, 1.05, 0], [0.18, 0.7, 0.2]);
+    addBox(group, skin, [0.44, 1.05, 0], [0.18, 0.7, 0.2]);
+    addBox(group, skin, [0, 2.25, 0], [0.42, 0.42, 0.4], false);
+    addBox(group, helmet, [0, 2.48, 0], [0.5, 0.22, 0.48], false);
+    addBox(group, helmet, [0, 2.32, -0.2], [0.36, 0.18, 0.08], false);
+    group.position.set(x, groundAt(x, z), z);
+    group.rotation.y = (x + z) * 0.7;
+    return { kind: 'villager', group, x, z };
+  }
+
+  function ensureCampaignMarker() {
+    if (campaignMarker) return campaignMarker;
+    const group = new THREE.Group();
+    const material = makeMaterial('#ffd166', {
+      emissive: '#ffb347',
+      emissiveIntensity: 0.9,
+      transparent: true,
+      opacity: 0.9,
+      side: THREE.DoubleSide
+    });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.09, 8, 20), material);
+    ring.rotation.x = Math.PI / 2;
+    group.add(ring);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.8, 6), material);
+    cone.rotation.x = Math.PI;
+    cone.position.y = 0.9;
+    group.add(cone);
+    group.visible = false;
+    scene.add(group);
+    campaignMarker = group;
+    return group;
+  }
+
+  function clearCampaignEntities() {
+    for (const entity of campaignEntities) {
+      const group = entity && entity.group;
+      if (!group) continue;
+      if (group.parent) scene.remove(group);
+      disposeGroup(group);
+    }
+    campaignEntities = [];
+    for (const flame of campaignFlames) {
+      if (flame.parent) scene.remove(flame);
+      disposeGroup(flame);
+    }
+    campaignFlames = [];
+    if (campaignMarker) campaignMarker.visible = false;
+    campaign = null;
+  }
+
+  function updateCampaignFlames(dt) {
+    for (let i = campaignFlames.length - 1; i >= 0; i--) {
+      const flame = campaignFlames[i];
+      flame.userData.life -= dt;
+      const ratio = Math.max(0, flame.userData.life / flame.userData.maxLife);
+      flame.scale.setScalar(0.35 + ratio * 0.9);
+      for (const material of flame.userData.materials) material.opacity = ratio;
+      if (flame.userData.life <= 0) {
+        if (flame.parent) scene.remove(flame);
+        disposeGroup(flame);
+        campaignFlames.splice(i, 1);
+      }
+    }
+  }
+
+  function spawnCampaignFlame(player) {
+    const group = new THREE.Group();
+    scene.add(group);
+    const core = makeMaterial('#ffd166', {
+      emissive: '#ffb347', emissiveIntensity: 1, transparent: true, opacity: 0.92
+    });
+    const ember = makeMaterial('#ff5a3d', {
+      emissive: '#ff3d1f', emissiveIntensity: 0.9, transparent: true, opacity: 0.82
+    });
+    for (let i = 0; i < 7; i++) {
+      const t = i / 7;
+      addBox(group, i % 2 ? core : ember, [0, 0.12 * Math.sin(i), -t * 4.2],
+        [1.15 - t * 0.7, 0.95 - t * 0.6, 1.2], false);
+    }
+    const dirX = -Math.sin(player.yaw);
+    const dirZ = -Math.cos(player.yaw);
+    group.position.set(
+      player.x + dirX * 1.6,
+      player.group.position.y + 1.2,
+      player.z + dirZ * 1.6
+    );
+    group.rotation.y = player.yaw;
+    group.userData.life = 0.4;
+    group.userData.maxLife = 0.4;
+    group.userData.materials = [core, ember];
+    campaignFlames.push(group);
+  }
+
+  function showCampaignNotice(text) {
+    if (!campaignNotice || !campaign) return;
+    campaignNotice.textContent = text;
+    campaignNotice.hidden = false;
+    campaign.noticeTimer = 3.2;
+  }
+
+  function grantCampaignFish(amount) {
+    const adventure = window.dragonAdventure;
+    if (!adventure || !adventure.state) return;
+    const current = Number(adventure.state.fish) || 0;
+    adventure.state.fish = Math.min(999, Math.max(0, current + amount));
+    try { adventure.save(); } catch (e) { /* sin guardado */ }
+    try { adventure.refreshUI(); } catch (e) { /* sin UI */ }
+  }
+
+  function campaignAttack(playerIndex) {
+    if (!campaign || campaign.done || campaign.paused || campaignMapOpen) return;
+    const player = players[playerIndex] || players[0];
+    if (!player) return;
+    if (campaign.attackCd > 0) return;
+    campaign.attackCd = 0.45;
+    spawnCampaignFlame(player);
+    try {
+      if (window.dragonGame && window.dragonGame.sfx) window.dragonGame.sfx.fire();
+    } catch (e) { /* audio bloqueado */ }
+    if (campaign.boss && !campaign.boss.dead) {
+      const boss = campaign.boss;
+      const dx = boss.x - player.x;
+      const dz = boss.z - player.z;
+      const distance = Math.hypot(dx, dz) || 1;
+      const dirX = -Math.sin(player.yaw);
+      const dirZ = -Math.cos(player.yaw);
+      const facing = (dx * dirX + dz * dirZ) / distance;
+      if (distance <= 7.6 + boss.radius && facing > 0.3) {
+        const damage = 12 + Math.floor(Math.random() * 5);
+        boss.hp = Math.max(0, boss.hp - damage);
+        boss.hitFlash = 0.22;
+        showCampaignNotice('¡Impacto! -' + damage + ' de vida al jefe');
+        try {
+          if (window.dragonGame && window.dragonGame.sfx) window.dragonGame.sfx.hit();
+        } catch (e) { /* audio bloqueado */ }
+        if (boss.hp <= 0) defeatCampaignBoss(boss);
+      }
+    }
+    updateCampaignHud();
+  }
+
+  function defeatCampaignBoss(boss) {
+    if (!campaign || boss.dead) return;
+    boss.dead = true;
+    boss.deadTimer = 1.1;
+    showCampaignNotice('¡' + boss.name + ' ha caído!');
+    try {
+      if (window.dragonGame && window.dragonGame.sfx) window.dragonGame.sfx.enemy();
+    } catch (e) { /* audio bloqueado */ }
+    campaign.finishDelay = 0.9;
+  }
+
+  function rescueCampaignSheep(sheep) {
+    if (!campaign || sheep.rescued) return;
+    sheep.rescued = true;
+    if (sheep.group.parent) scene.remove(sheep.group);
+    disposeGroup(sheep.group);
+    campaign.rescued += 1;
+    showCampaignNotice('¡Oveja rescatada! ' + campaign.rescued + '/' + campaign.level.sheep);
+    try {
+      if (window.dragonGame && window.dragonGame.sfx) window.dragonGame.sfx.gem(campaign.rescued);
+    } catch (e) { /* audio bloqueado */ }
+    updateCampaignHud();
+    if (campaign.rescued >= campaign.level.sheep) {
+      campaign.finishDelay = 0.7;
+    }
+  }
+
+  function updateCampaignBoss(dt, elapsed) {
+    const boss = campaign.boss;
+    if (!boss) return;
+    if (boss.dead) {
+      boss.group.rotation.z = Math.min(1.35, boss.group.rotation.z + dt * 1.8);
+      boss.group.position.y -= dt * 0.7;
+      return;
+    }
+    let target = players[0];
+    let best = Infinity;
+    for (const player of players) {
+      const distance = Math.hypot(player.x - boss.x, player.z - boss.z);
+      if (distance < best) { best = distance; target = player; }
+    }
+    const dx = target.x - boss.x;
+    const dz = target.z - boss.z;
+    const distance = Math.hypot(dx, dz) || 1;
+    const speed = 2.1 + campaign.level.regionIndex * 0.09;
+    if (distance > 3.8) {
+      boss.x += (dx / distance) * speed * dt;
+      boss.z += (dz / distance) * speed * dt;
+    }
+    boss.group.position.set(
+      boss.x,
+      groundAt(boss.x, boss.z) + Math.abs(Math.sin(elapsed * 2.4)) * 0.06,
+      boss.z
+    );
+    boss.group.rotation.y = Math.atan2(-dx, -dz);
+    const moving = distance > 3.8;
+    const swing = moving ? Math.sin(elapsed * 6) * 0.36 : 0;
+    boss.legs.forEach((leg, i) => { leg.rotation.x = i % 2 ? -swing : swing; });
+    const flap = Math.sin(elapsed * 3.2) * 0.28;
+    boss.wings.forEach((wing, i) => { wing.rotation.z = i % 2 ? -flap : flap; });
+    boss.attackCd = Math.max(0, boss.attackCd - dt);
+    if (distance <= 4.4 && boss.attackCd <= 0) {
+      boss.attackCd = 1.8;
+      target.velocityX = (dx / distance) * 12;
+      target.velocityZ = (dz / distance) * 12;
+      target.velocityY = 5;
+      target.grounded = false;
+      showCampaignNotice('¡' + boss.name + ' te embistió! Vuela y escupe fuego');
+      try {
+        if (window.dragonGame && window.dragonGame.sfx) window.dragonGame.sfx.hit();
+      } catch (e) { /* audio bloqueado */ }
+    }
+    if (boss.hitFlash > 0) boss.hitFlash -= dt;
+  }
+
+  function updateCampaignSheep(elapsed) {
+    for (const sheep of campaign.sheep) {
+      if (sheep.rescued) continue;
+      sheep.group.position.y = sheep.baseY + Math.abs(Math.sin(elapsed * 2.1 + sheep.phase)) * 0.05;
+      sheep.group.rotation.y = sheep.phase + Math.sin(elapsed * 1.3 + sheep.phase) * 0.4;
+      for (const player of players) {
+        if (Math.hypot(player.x - sheep.x, player.z - sheep.z) < 2.9) {
+          rescueCampaignSheep(sheep);
+          break;
+        }
+      }
+    }
+  }
+
+  function updateCampaignGuide() {
+    if (!campaign) return;
+    let target = null;
+    let label = '';
+    if (campaign.boss && !campaign.boss.dead) {
+      target = {
+        x: campaign.boss.x,
+        z: campaign.boss.z,
+        y: campaign.boss.group.position.y + campaign.boss.height + 0.7
+      };
+      label = 'JEFE';
+    } else {
+      let best = Infinity;
+      for (const sheep of campaign.sheep) {
+        if (sheep.rescued) continue;
+        const distance = Math.hypot(players[0].x - sheep.x, players[0].z - sheep.z);
+        if (distance < best) {
+          best = distance;
+          target = { x: sheep.x, z: sheep.z, y: sheep.baseY + 3.1 };
+        }
+      }
+      label = 'OVEJA';
+    }
+    if (!target) {
+      if (campaignMarker) campaignMarker.visible = false;
+      return;
+    }
+    const marker = ensureCampaignMarker();
+    marker.visible = true;
+    marker.position.set(target.x, target.y + Math.sin(performance.now() / 450) * 0.14, target.z);
+    marker.rotation.y += 0.02;
+    const player = players[0];
+    const dx = target.x - player.x;
+    const dz = target.z - player.z;
+    const distance = Math.hypot(dx, dz) || 0.001;
+    const forwardX = -Math.sin(cameraYaw);
+    const forwardZ = -Math.cos(cameraYaw);
+    const rightX = Math.cos(cameraYaw);
+    const rightZ = -Math.sin(cameraYaw);
+    const angle = Math.atan2(
+      (dx * rightX + dz * rightZ) / distance,
+      (dx * forwardX + dz * forwardZ) / distance
+    ) * 180 / Math.PI;
+    if (campaignArrow) campaignArrow.style.transform = `rotate(${angle.toFixed(1)}deg)`;
+    if (campaignGuideText) campaignGuideText.textContent = `${label} MÁS CERCANO · ${Math.round(distance)} m`;
+  }
+
+  function updateCampaignHud() {
+    if (!campaign || !campaignHud) return;
+    const level = campaign.level;
+    if (campaignLevelLabel) campaignLevelLabel.textContent = `NIVEL ${level.number} · ${CAMPAIGN_TOTAL}`;
+    if (campaignRegionLabel) campaignRegionLabel.textContent = level.region.name.toUpperCase();
+    if (campaignNameLabel) campaignNameLabel.textContent = level.name.toUpperCase();
+    if (level.type === 'boss') {
+      const boss = campaign.boss;
+      const ratio = boss ? boss.hp / boss.maxHp : 0;
+      if (campaignObjective) {
+        campaignObjective.textContent = `DERROTA A ${(boss ? boss.name : 'EL JEFE').toUpperCase()} · ${Math.round(ratio * 100)}%`;
+      }
+      if (campaignBar) campaignBar.style.width = (ratio * 100).toFixed(1) + '%';
+      if (campaignBarWrap) campaignBarWrap.classList.add('is-boss');
+    } else {
+      if (campaignObjective) {
+        campaignObjective.textContent = `RESCATA LAS OVEJAS · ${campaign.rescued}/${level.sheep}`;
+      }
+      if (campaignBar) campaignBar.style.width = ((campaign.rescued / level.sheep) * 100).toFixed(1) + '%';
+      if (campaignBarWrap) campaignBarWrap.classList.remove('is-boss');
+    }
+  }
+
+  function updateCampaign(dt, elapsed) {
+    if (campaignFlames.length) updateCampaignFlames(dt);
+    if (!campaign) return;
+    if (campaign.noticeTimer > 0) {
+      campaign.noticeTimer -= dt;
+      if (campaign.noticeTimer <= 0 && campaignNotice) campaignNotice.hidden = true;
+    }
+    if (campaign.done) return;
+    if (campaign.finishDelay !== undefined) {
+      campaign.finishDelay -= dt;
+      if (campaign.finishDelay <= 0) finishCampaignLevel();
+      return;
+    }
+    if (campaign.paused) return;
+    campaign.attackCd = Math.max(0, campaign.attackCd - dt);
+    if (campaign.boss) updateCampaignBoss(dt, elapsed);
+    if (campaign.sheep.length) updateCampaignSheep(elapsed);
+    updateCampaignGuide();
+    updateCampaignHud();
+  }
+
+  function resetPlayerSpawns() {
+    players.forEach((player, i) => {
+      const x = i === 0 ? -2.4 : 2.4;
+      const z = 0;
+      player.x = x;
+      player.z = z;
+      player.velocityX = 0;
+      player.velocityY = 0;
+      player.velocityZ = 0;
+      player.yaw = 0;
+      player.grounded = true;
+      player.jumpWasDown = false;
+      player.group.position.set(x, groundAt(x, z), z);
+      player.group.rotation.y = 0;
+    });
+    cameraYaw = 0;
+    buildNearbyChunks(true);
+    updateBiomeColors(0, 0);
+    updateCamera(1);
+  }
+
+  function campaignTeleport(level) {
+    const baseZ = level.z + 7;
+    players.forEach((player, i) => {
+      const px = level.x + (i === 0 ? -2.4 : 2.4);
+      const pz = baseZ;
+      player.x = px;
+      player.z = pz;
+      player.velocityX = 0;
+      player.velocityY = 0;
+      player.velocityZ = 0;
+      player.yaw = 0;
+      player.grounded = true;
+      player.jumpWasDown = true;
+      player.group.position.set(px, groundAt(px, pz), pz);
+      player.group.rotation.y = 0;
+    });
+    cameraYaw = 0;
+    buildNearbyChunks(true);
+    updateBiomeColors(level.x, level.z);
+    updateCamera(1);
+  }
+
+  function startCampaignLevel(index) {
+    const level = campaignLevels[index];
+    if (!level || !campaignUnlocked(level)) return;
+    if (playMode === 'online-host' || playMode === 'online-client') return;
+    closeCampaignMap();
+    hideCampaignResult();
+    clearCampaignEntities();
+    if (playMode === 'lobby') startPlay('bot');
+    campaign = {
+      level,
+      boss: null,
+      sheep: [],
+      villagers: [],
+      rescued: 0,
+      done: false,
+      paused: false,
+      attackCd: 0,
+      noticeTimer: 0,
+      startedAt: performance.now()
+    };
+    campaignTeleport(level);
+    if (level.type === 'boss') {
+      const boss = makeCampaignBoss(level, level.x, level.z - 9);
+      campaign.boss = boss;
+      campaignEntities.push(boss);
+    } else {
+      for (let i = 0; i < level.sheep; i++) {
+        const angle = (i / level.sheep) * Math.PI * 2 + level.index * 0.61;
+        const radius = 9 + ((i * 5 + level.index) % 4) * 1.7;
+        const sheep = makeCampaignSheep(
+          level.x + Math.cos(angle) * radius,
+          level.z + Math.sin(angle) * radius,
+          ((level.index * 13 + i * 7) % 97) / 97
+        );
+        campaign.sheep.push(sheep);
+        campaignEntities.push(sheep);
+      }
+      campaign.villagers.push(makeCampaignVillager(level.x + 5.5, level.z + 3, '#7a4a2f', '#8fa0b8'));
+      campaign.villagers.push(makeCampaignVillager(level.x - 5.5, level.z + 3, '#4a5b7a', '#b9c4d0'));
+      campaignEntities.push(...campaign.villagers);
+    }
+    if (campaignNotice) campaignNotice.hidden = true;
+    if (campaignHud) campaignHud.hidden = false;
+    if (worldMapButton) worldMapButton.hidden = false;
+    if (campaignAttackButton2) campaignAttackButton2.hidden = playMode !== 'local';
+    ensureCampaignMarker();
+    updateCampaignGuide();
+    updateCampaignHud();
+    showCampaignNotice(level.type === 'boss'
+      ? '¡Derrota al jefe! Pulsa Q para escupir fuego'
+      : 'Rescata a las ovejas acercándote a ellas');
+  }
+
+  function endCampaignKeepWorld() {
+    clearCampaignEntities();
+    if (campaignHud) campaignHud.hidden = true;
+  }
+
+  function resetCampaignUi() {
+    clearCampaignEntities();
+    campaignMapOpen = false;
+    campaignSelected = null;
+    if (campaignHud) campaignHud.hidden = true;
+    if (worldMapButton) worldMapButton.hidden = true;
+    if (mapPanel) mapPanel.hidden = true;
+    if (resultPanel) resultPanel.hidden = true;
+    if (campaignNotice) campaignNotice.hidden = true;
+  }
+
+  function finishCampaignLevel() {
+    if (!campaign || campaign.done) return;
+    campaign.done = true;
+    const level = campaign.level;
+    const first = !campaignCompleted(level);
+    const fishReward = first ? level.reward : 1;
+    campaignState.completed[level.number] = true;
+    campaignState.fish += fishReward;
+    campaignState.unlocked = Math.max(campaignState.unlocked, Math.min(CAMPAIGN_TOTAL, level.number + 1));
+    campaignSelected = Math.min(CAMPAIGN_TOTAL - 1, level.index + 1);
+    saveCampaignState();
+    grantCampaignFish(fishReward);
+    if (campaignHud) campaignHud.hidden = true;
+    if (campaignMarker) campaignMarker.visible = false;
+    showCampaignResult(level, first, fishReward);
+    try {
+      if (window.dragonGame && window.dragonGame.sfx) window.dragonGame.sfx.gem(5);
+    } catch (e) { /* audio bloqueado */ }
+  }
+
+  function showCampaignResult(level, first, fishReward) {
+    if (!resultPanel) return;
+    const complete = level.number >= CAMPAIGN_TOTAL;
+    if (resultEyebrow) resultEyebrow.textContent = complete ? 'CAMPAÑA COMPLETA' : 'NIVEL COMPLETADO';
+    if (resultTitle) {
+      resultTitle.textContent = complete
+        ? '¡REINO SALVADO!'
+        : level.type === 'boss' ? '¡JEFE DERROTADO!' : '¡OVEJAS A SALVO!';
+    }
+    if (resultText) {
+      resultText.textContent = complete
+        ? `Completaste los 100 niveles. ${level.name} vuelve a brillar y todos los vikingos celebran contigo.`
+        : `Nivel ${level.number} · ${level.name}. ${level.type === 'boss'
+          ? 'El camino al siguiente lugar está abierto.'
+          : 'Los vikingos recuperaron su rebaño.'}`;
+    }
+    if (resultReward) {
+      resultReward.textContent = first
+        ? `+${fishReward} PECES PARA TU CESTA`
+        : `NIVEL REPETIDO · +${fishReward} PEZ`;
+    }
+    if (resultNextButton) {
+      resultNextButton.disabled = complete;
+      resultNextButton.textContent = complete ? 'CAMPAÑA COMPLETA' : 'SIGUIENTE NIVEL';
+    }
+    resultPanel.hidden = false;
+  }
+
+  function hideCampaignResult() {
+    if (resultPanel) resultPanel.hidden = true;
+  }
+
+  function campaignMapPoint(level) {
+    if (!mapCanvas) return { x: 0, y: 0 };
+    const width = mapCanvas.width;
+    const height = mapCanvas.height;
+    const pad = 70;
+    const spanX = campaignBounds.maxX - campaignBounds.minX || 1;
+    const spanZ = campaignBounds.maxZ - campaignBounds.minZ || 1;
+    const scale = Math.min((width - pad * 2) / spanX, (height - pad * 2) / spanZ);
+    const offsetX = (width - spanX * scale) / 2;
+    const offsetY = (height - spanZ * scale) / 2;
+    return {
+      x: offsetX + (level.x - campaignBounds.minX) * scale,
+      y: offsetY + (level.z - campaignBounds.minZ) * scale
+    };
+  }
+
+  function hexToRgba(hex, alpha) {
+    const value = hex.replace('#', '');
+    const number = parseInt(value.length === 3
+      ? value.split('').map((c) => c + c).join('')
+      : value, 16);
+    const r = (number >> 16) & 255;
+    const g = (number >> 8) & 255;
+    const b = number & 255;
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  function renderCampaignMap() {
+    if (!mapCanvas) return;
+    const context = mapCanvas.getContext('2d');
+    const width = mapCanvas.width;
+    const height = mapCanvas.height;
+    context.clearRect(0, 0, width, height);
+    const sea = context.createLinearGradient(0, 0, width, height);
+    sea.addColorStop(0, '#0d3040');
+    sea.addColorStop(0.55, '#0a2233');
+    sea.addColorStop(1, '#061724');
+    context.fillStyle = sea;
+    context.fillRect(0, 0, width, height);
+    context.strokeStyle = 'rgba(130,220,210,.06)';
+    context.lineWidth = 1;
+    for (let x = 0; x < width; x += 46) {
+      context.beginPath();
+      context.moveTo(x, 0);
+      context.lineTo(x, height);
+      context.stroke();
+    }
+    for (let y = 0; y < height; y += 46) {
+      context.beginPath();
+      context.moveTo(0, y);
+      context.lineTo(width, y);
+      context.stroke();
+    }
+
+    /* islas por región */
+    for (let r = 0; r < CAMPAIGN_REGIONS.length; r++) {
+      const levels = campaignLevels.slice(r * 10, r * 10 + 10);
+      let cx = 0;
+      let cy = 0;
+      for (const level of levels) {
+        const point = campaignMapPoint(level);
+        cx += point.x;
+        cy += point.y;
+      }
+      cx /= levels.length;
+      cy /= levels.length;
+      const region = CAMPAIGN_REGIONS[r];
+      context.beginPath();
+      context.arc(cx, cy, 62, 0, Math.PI * 2);
+      context.fillStyle = hexToRgba(region.color, 0.075);
+      context.fill();
+      context.strokeStyle = hexToRgba(region.color, 0.26);
+      context.lineWidth = 1.5;
+      context.stroke();
+      context.fillStyle = hexToRgba(region.color, 0.88);
+      context.font = 'bold 14px monospace';
+      context.textAlign = 'center';
+      context.textBaseline = 'alphabetic';
+      context.fillText(region.name.toUpperCase(), cx, cy - 68);
+    }
+
+    /* camino */
+    for (let i = 0; i < campaignLevels.length - 1; i++) {
+      const from = campaignMapPoint(campaignLevels[i]);
+      const to = campaignMapPoint(campaignLevels[i + 1]);
+      context.beginPath();
+      context.moveTo(from.x, from.y);
+      context.lineTo(to.x, to.y);
+      context.strokeStyle = campaignCompleted(campaignLevels[i])
+        ? 'rgba(255,209,102,.6)'
+        : 'rgba(165,255,224,.2)';
+      context.lineWidth = 2.4;
+      context.stroke();
+    }
+
+    /* nodos */
+    for (const level of campaignLevels) {
+      const point = campaignMapPoint(level);
+      const done = campaignCompleted(level);
+      const unlocked = campaignUnlocked(level);
+      const boss = level.type === 'boss';
+      const radius = boss ? 8.5 : 6.4;
+      if (campaignSelected === level.index) {
+        context.beginPath();
+        context.arc(point.x, point.y, radius + 6, 0, Math.PI * 2);
+        context.strokeStyle = '#fff5da';
+        context.lineWidth = 2;
+        context.setLineDash([3, 3]);
+        context.stroke();
+        context.setLineDash([]);
+      }
+      context.beginPath();
+      if (boss) {
+        context.moveTo(point.x, point.y - radius);
+        context.lineTo(point.x + radius, point.y);
+        context.lineTo(point.x, point.y + radius);
+        context.lineTo(point.x - radius, point.y);
+        context.closePath();
+      } else {
+        context.arc(point.x, point.y, radius, 0, Math.PI * 2);
+      }
+      context.fillStyle = done ? '#ffd166' : unlocked ? '#a5ffe0' : 'rgba(150,175,165,.28)';
+      context.fill();
+      context.strokeStyle = done ? '#fff1c2' : unlocked ? '#eafff6' : 'rgba(150,175,165,.46)';
+      context.lineWidth = 1.6;
+      context.stroke();
+      if (level.index % 5 === 4 || level.index === 0) {
+        context.fillStyle = done ? '#3a2a04' : unlocked ? '#0b2b25' : 'rgba(8,24,30,.82)';
+        context.font = 'bold 10px monospace';
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.fillText(String(level.number), point.x, point.y + 0.5);
+      }
+    }
+
+    /* nivel actual */
+    if (campaign && !campaign.done) {
+      const point = campaignMapPoint(campaign.level);
+      context.beginPath();
+      context.arc(point.x, point.y, 17, 0, Math.PI * 2);
+      context.strokeStyle = 'rgba(255,152,91,.9)';
+      context.lineWidth = 3;
+      context.stroke();
+    }
+  }
+
+  function updateCampaignMapDetail() {
+    if (!mapCanvas) return;
+    if (campaignSelected === null || !campaignLevels[campaignSelected]) {
+      if (mapLevelTitle) mapLevelTitle.textContent = 'ELIGE UN NIVEL';
+      if (mapInfo) mapInfo.textContent = 'Avanza por el archipiélago: derrota jefes y rescata ovejas para desbloquear los siguientes niveles.';
+      if (mapPlayButton) { mapPlayButton.disabled = true; mapPlayButton.textContent = 'JUGAR'; }
+      return;
+    }
+    const level = campaignLevels[campaignSelected];
+    const done = campaignCompleted(level);
+    const unlocked = campaignUnlocked(level);
+    const typeText = level.type === 'boss'
+      ? `JEFE · ${level.region.boss.toUpperCase()}`
+      : `RESCATE · ${level.sheep} OVEJAS`;
+    const state = done ? 'COMPLETADO' : unlocked ? 'DISPONIBLE' : 'BLOQUEADO';
+    if (mapLevelTitle) {
+      mapLevelTitle.textContent = `NIVEL ${level.number} · ${level.name.toUpperCase()}`;
+    }
+    if (mapInfo) {
+      mapInfo.textContent = `${level.region.name} · ${typeText} · Recompensa +${level.reward} peces · ${state}`;
+    }
+    const online = playMode === 'online-host' || playMode === 'online-client';
+    const isActive = campaign && campaign.level.index === level.index && !campaign.done;
+    if (mapPlayButton) {
+      mapPlayButton.disabled = !unlocked || online;
+      if (online) mapPlayButton.textContent = 'SOLO LOCAL';
+      else if (!unlocked) mapPlayButton.textContent = 'BLOQUEADO';
+      else if (isActive) mapPlayButton.textContent = 'VOLVER AL NIVEL';
+      else if (done) mapPlayButton.textContent = `REPETIR ${level.number}`;
+      else mapPlayButton.textContent = `JUGAR NIVEL ${level.number}`;
+    }
+    if (online && mapInfo) {
+      mapInfo.textContent += ' · La campaña se juega en modo local.';
+    }
+  }
+
+  function openCampaignMap() {
+    if (!isOpen) return;
+    if (campaignSelected === null) {
+      campaignSelected = Math.min(CAMPAIGN_TOTAL - 1, Math.max(0, campaignState.unlocked - 1));
+    }
+    campaignMapOpen = true;
+    if (campaign && !campaign.done) campaign.paused = true;
+    if (mapPanel) mapPanel.hidden = false;
+    renderCampaignMap();
+    updateCampaignMapDetail();
+  }
+
+  function closeCampaignMap() {
+    campaignMapOpen = false;
+    if (mapPanel) mapPanel.hidden = true;
+    if (campaign && !campaign.done) campaign.paused = false;
+  }
+
+  function toggleCampaignMap() {
+    if (campaignMapOpen) closeCampaignMap();
+    else openCampaignMap();
+  }
+
+  function campaignMapPick(event) {
+    if (!mapCanvas) return;
+    const rect = mapCanvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) * (mapCanvas.width / rect.width);
+    const y = (event.clientY - rect.top) * (mapCanvas.height / rect.height);
+    let closest = null;
+    let best = Infinity;
+    for (const level of campaignLevels) {
+      const point = campaignMapPoint(level);
+      const distance = Math.hypot(point.x - x, point.y - y);
+      if (distance < best) { best = distance; closest = level; }
+    }
+    if (closest && best <= 22) {
+      campaignSelected = closest.index;
+      renderCampaignMap();
+      updateCampaignMapDetail();
+    }
+  }
+
+  if (worldMapButton) worldMapButton.addEventListener('click', toggleCampaignMap);
+  if (campaignStartButton) campaignStartButton.addEventListener('click', openCampaignMap);
+  if (campaignAttackButton1) {
+    campaignAttackButton1.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      campaignAttack(0);
+    });
+  }
+  if (campaignAttackButton2) {
+    campaignAttackButton2.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      campaignAttack(1);
+    });
+  }
+  if (mapCloseButton) mapCloseButton.addEventListener('click', closeCampaignMap);
+  if (mapCanvas) {
+    mapCanvas.addEventListener('click', campaignMapPick);
+    mapCanvas.addEventListener('dblclick', (event) => {
+      campaignMapPick(event);
+      const level = campaignSelected !== null ? campaignLevels[campaignSelected] : null;
+      if (level && campaignUnlocked(level)) startCampaignLevel(level.index);
+    });
+  }
+  if (mapPlayButton) {
+    mapPlayButton.addEventListener('click', () => {
+      const level = campaignSelected !== null ? campaignLevels[campaignSelected] : null;
+      if (!level || !campaignUnlocked(level)) return;
+      if (campaign && campaign.level.index === level.index && !campaign.done) {
+        closeCampaignMap();
+        return;
+      }
+      startCampaignLevel(level.index);
+    });
+  }
+  if (resultNextButton) {
+    resultNextButton.addEventListener('click', () => {
+      const nextIndex = campaign ? campaign.level.index + 1 : campaignSelected !== null ? campaignSelected + 1 : 0;
+      hideCampaignResult();
+      if (nextIndex < CAMPAIGN_TOTAL) startCampaignLevel(nextIndex);
+      else openCampaignMap();
+    });
+  }
+  if (resultMapButton) {
+    resultMapButton.addEventListener('click', () => {
+      hideCampaignResult();
+      openCampaignMap();
+    });
+  }
+  if (resultContinueButton) {
+    resultContinueButton.addEventListener('click', () => {
+      hideCampaignResult();
+      endCampaignKeepWorld();
+    });
+  }
+
   window.dragonWorld = {
     open: openWorld,
     close: closeWorld,
@@ -2096,6 +3259,57 @@
     },
     setControl,
     talkTo,
+    get camera() {
+      return { yaw: cameraYaw, tilt: cameraTilt };
+    },
+    openMap: openCampaignMap,
+    closeMap: closeCampaignMap,
+    startLevel(index) { startCampaignLevel(index); },
+    attack(playerIndex = 0) { campaignAttack(playerIndex); },
+    get campaign() {
+      return {
+        mapOpen: campaignMapOpen,
+        selected: campaignSelected,
+        unlocked: campaignState.unlocked,
+        completed: Object.keys(campaignState.completed).map(Number),
+        savedFish: campaignState.fish,
+        level: campaign ? {
+          number: campaign.level.number,
+          name: campaign.level.name,
+          type: campaign.level.type,
+          region: campaign.level.region.name,
+          x: campaign.level.x,
+          z: campaign.level.z
+        } : null,
+        boss: campaign && campaign.boss ? {
+          name: campaign.boss.name,
+          hp: campaign.boss.hp,
+          maxHp: campaign.boss.maxHp,
+          x: campaign.boss.x,
+          z: campaign.boss.z,
+          dead: campaign.boss.dead
+        } : null,
+        sheep: campaign ? {
+          total: campaign.sheep.length,
+          rescued: campaign.rescued,
+          positions: campaign.sheep.filter((sheep) => !sheep.rescued)
+            .map((sheep) => ({ x: sheep.x, z: sheep.z }))
+        } : null,
+        done: campaign ? campaign.done : false,
+        paused: campaign ? campaign.paused : false
+      };
+    },
+    campaignLevels: campaignLevels.map((level) => ({
+      number: level.number,
+      name: level.name,
+      type: level.type,
+      region: level.region.name,
+      x: level.x,
+      z: level.z,
+      reward: level.reward,
+      bossHp: level.bossHp,
+      sheep: level.sheep
+    })),
     capture() {
       if (!renderer) return null;
       renderer.render(scene, camera);
@@ -2127,6 +3341,7 @@
       updateWildlife(elapsed, dt);
       updateCrystals(elapsed, dt);
       updateNpcs(elapsed, dt);
+      updateCampaign(dt, elapsed);
       return center;
     }
   };
