@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=15">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐉</text></svg>">
 </head>
 <body>
@@ -329,11 +329,12 @@
       <p class="world3d__sub">Un mundo de bloques para explorar y volar · arrastra para girar la cámara 360°.</p>
     </div>
     <div class="world3d__status">
+      <button class="world3d__pause-toggle" id="worldPauseButton" type="button" aria-label="Pausa y menú" aria-pressed="false">❚❚</button>
       <span class="world3d__badge" id="worldRegion">ISLAS DEL ALBA</span>
       <span class="world3d__badge" id="worldPosition">X 0 · Z 0</span>
-      <button class="world3d__map" id="worldMapButton" type="button" hidden>MAPA <kbd>M</kbd></button>
+      <button class="world3d__map-button" id="worldMapButton" type="button" hidden>MAPA <kbd>M</kbd></button>
       <button class="world3d__voice" id="worldVoice" type="button" hidden aria-pressed="false">VOZ</button>
-      <button class="world3d__exit" id="worldExit" type="button">SALIR <kbd>ESC</kbd></button>
+      <button class="world3d__exit" id="worldExit" type="button">SALIR</button>
     </div>
   </header>
   <aside class="world3d__campaign" id="worldCampaign" aria-live="polite" hidden>
@@ -359,28 +360,58 @@
   <p class="world3d__talk" id="worldTalk" role="status" aria-live="polite" hidden></p>
   <div class="world3d__pads" id="worldPads" aria-label="Controles táctiles para dos jugadores">
     <div class="world3d__pad" data-player="0">
-      <b class="world3d__pad-label">JUGADOR 1</b>
+      <b class="world3d__pad-label">J1</b>
       <div class="world3d__dpad">
         <button type="button" data-move="forward" aria-label="Jugador 1, avanzar">▲</button>
         <button type="button" data-move="left" aria-label="Jugador 1, izquierda">◀</button>
         <button type="button" data-move="back" aria-label="Jugador 1, retroceder">▼</button>
         <button type="button" data-move="right" aria-label="Jugador 1, derecha">▶</button>
       </div>
-      <button class="world3d__jump" type="button" data-move="jump">SALTAR</button>
-      <button class="world3d__fly" type="button" data-move="fly">VOLAR</button>
+      <div class="world3d__pad-actions">
+        <button class="world3d__jump" type="button" data-move="jump"><span aria-hidden="true">⇧</span>SALTO</button>
+        <button class="world3d__fly" type="button" data-move="fly"><span aria-hidden="true">⇈</span>VUELO</button>
+      </div>
     </div>
     <div class="world3d__pad" data-player="1">
-      <b class="world3d__pad-label">JUGADOR 2</b>
+      <b class="world3d__pad-label">J2</b>
       <div class="world3d__dpad">
         <button type="button" data-move="forward" aria-label="Jugador 2, avanzar">▲</button>
         <button type="button" data-move="left" aria-label="Jugador 2, izquierda">◀</button>
         <button type="button" data-move="back" aria-label="Jugador 2, retroceder">▼</button>
         <button type="button" data-move="right" aria-label="Jugador 2, derecha">▶</button>
       </div>
-      <button class="world3d__jump" type="button" data-move="jump">SALTAR</button>
-      <button class="world3d__fly" type="button" data-move="fly">VOLAR</button>
+      <div class="world3d__pad-actions">
+        <button class="world3d__jump" type="button" data-move="jump"><span aria-hidden="true">⇧</span>SALTO</button>
+        <button class="world3d__fly" type="button" data-move="fly"><span aria-hidden="true">⇈</span>VUELO</button>
+      </div>
+    </div>
+    <div class="world3d__actions" id="worldActions" aria-label="Acciones del dragón">
+      <button class="world3d__action world3d__action--talk" id="worldTouchTalk" type="button" aria-label="Hablar con Hipo o Astrid">
+        <span class="world3d__action-icon" aria-hidden="true">💬</span>
+        <small>HABLAR</small>
+      </button>
+      <button class="world3d__action world3d__action--fire" id="worldTouchFire" type="button" aria-label="Escupir fuego">
+        <span class="world3d__action-icon" aria-hidden="true">🔥</span>
+        <small>FUEGO</small>
+      </button>
+      <button class="world3d__action world3d__action--fire2" id="worldTouchFire2" type="button" aria-label="Escupir fuego jugador 2" hidden>
+        <span class="world3d__action-icon" aria-hidden="true">🔥</span>
+        <small>J2</small>
+      </button>
     </div>
   </div>
+  <section class="world3d__pause" id="worldPause" role="dialog" aria-modal="true" aria-labelledby="worldPauseTitle" hidden>
+    <div class="world3d__pause-card">
+      <p class="world3d__eyebrow">◆ dragones en pausa ◆</p>
+      <h2 class="world3d__title" id="worldPauseTitle">PAUSA</h2>
+      <p class="world3d__pause-sub">Tu dragón te espera. Elige qué hacer.</p>
+      <div class="world3d__pause-actions">
+        <button class="world3d__pause-button world3d__pause-button--primary" id="worldPauseResume" type="button">CONTINUAR</button>
+        <button class="world3d__pause-button" id="worldPauseMap" type="button">VER MAPA</button>
+        <button class="world3d__pause-button world3d__pause-button--exit" id="worldPauseExit" type="button">SALIR AL MENÚ</button>
+      </div>
+    </div>
+  </section>
   <section class="world3d__map" id="worldMap" role="dialog" aria-modal="true" aria-labelledby="worldMapTitle" hidden>
     <div class="world3d__map-card">
       <header class="world3d__map-head">
@@ -422,6 +453,6 @@
 <script src="game.js?v=2"></script>
 <script src="adventure.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script src="world3d.js?v=37"></script>
+<script src="world3d.js?v=39"></script>
 </body>
 </html>
