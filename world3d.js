@@ -49,6 +49,15 @@
   const worldHint = document.getElementById('worldHint');
   const talkLabel = document.getElementById('worldTalk');
   const voiceButton = document.getElementById('worldVoice');
+  const pauseToggle = document.getElementById('worldPauseButton');
+  const pausePanel = document.getElementById('worldPause');
+  const pauseResumeButton = document.getElementById('worldPauseResume');
+  const pauseMapButton = document.getElementById('worldPauseMap');
+  const pauseExitButton = document.getElementById('worldPauseExit');
+  const touchFireButton = document.getElementById('worldTouchFire');
+  const touchFire2Button = document.getElementById('worldTouchFire2');
+  const touchTalkButton = document.getElementById('worldTouchTalk');
+  const touchTalkLabel = touchTalkButton ? touchTalkButton.querySelector('small') : null;
   const heldKeys = new Set();
   const touchButtons = new Set();
   const playerCharacters = ['toothless', 'light'];
@@ -91,6 +100,7 @@
   let sharedBlock;
   let water;
   let skyDome;
+  let sunGlow;
   let light;
   let crystalGeometry;
   let crystalMaterial;
@@ -108,6 +118,8 @@
   let peer = null;
   let roomConnection = null;
   let peerLoader;
+  let worldPaused = false;
+  let freeFireCooldown = 0;
   let networkTimer = 0;
   let networkSent = 0;
   let networkReceived = 0;
@@ -193,26 +205,129 @@
     });
   }
 
+  /* Cielo con degradado realista y sol con halo, todo generado por código. */
+  function makeSkyMaterial() {
+    const skyCanvas = document.createElement('canvas');
+    skyCanvas.width = 4;
+    skyCanvas.height = 256;
+    const context = skyCanvas.getContext('2d');
+    const gradient = context.createLinearGradient(0, 0, 0, 256);
+    gradient.addColorStop(0, '#2f7fc4');
+    gradient.addColorStop(0.42, '#79bde0');
+    gradient.addColorStop(0.72, '#c6e6ee');
+    gradient.addColorStop(1, '#eef6f1');
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 4, 256);
+    const texture = new THREE.CanvasTexture(skyCanvas);
+    texture.encoding = THREE.sRGBEncoding;
+    texture.minFilter = THREE.LinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+    return new THREE.MeshBasicMaterial({
+      map: texture,
+      side: THREE.BackSide,
+      fog: false
+    });
+  }
+
+  function makeSunGlow() {
+    const glowCanvas = document.createElement('canvas');
+    glowCanvas.width = 128;
+    glowCanvas.height = 128;
+    const context = glowCanvas.getContext('2d');
+    const gradient = context.createRadialGradient(64, 64, 3, 64, 64, 62);
+    gradient.addColorStop(0, 'rgba(255,252,238,1)');
+    gradient.addColorStop(0.24, 'rgba(255,241,200,.86)');
+    gradient.addColorStop(0.56, 'rgba(255,228,164,.3)');
+    gradient.addColorStop(1, 'rgba(255,228,164,0)');
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.arc(64, 64, 62, 0, Math.PI * 2);
+    context.fill();
+    const texture = new THREE.CanvasTexture(glowCanvas);
+    texture.encoding = THREE.sRGBEncoding;
+    const material = new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      fog: false
+    });
+    const sprite = new THREE.Sprite(material);
+    sprite.scale.set(190, 190, 1);
+    return sprite;
+  }
+
+  let contactShadowTexture = null;
+
+  function getContactShadowTexture() {
+    if (contactShadowTexture) return contactShadowTexture;
+    const shadowCanvas = document.createElement('canvas');
+    shadowCanvas.width = 128;
+    shadowCanvas.height = 128;
+    const context = shadowCanvas.getContext('2d');
+    const gradient = context.createRadialGradient(64, 64, 6, 64, 64, 62);
+    gradient.addColorStop(0, 'rgba(0,0,0,.62)');
+    gradient.addColorStop(0.55, 'rgba(0,0,0,.3)');
+    gradient.addColorStop(1, 'rgba(0,0,0,0)');
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.arc(64, 64, 62, 0, Math.PI * 2);
+    context.fill();
+    contactShadowTexture = new THREE.CanvasTexture(shadowCanvas);
+    return contactShadowTexture;
+  }
+
+  function makeContactShadow(radius) {
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(radius * 2, radius * 2),
+      new THREE.MeshBasicMaterial({
+        map: getContactShadowTexture(),
+        transparent: true,
+        depthWrite: false,
+        opacity: 0.62
+      })
+    );
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.renderOrder = 3;
+    return mesh;
+  }
+
+  /* Sombra de contacto para personajes apoyados en el suelo. */
+  function addGroundShadow(group, radius, localY = 0.21) {
+    const shadow = makeContactShadow(radius);
+    shadow.position.y = localY;
+    group.add(shadow);
+    return shadow;
+  }
+
   function buildWorld() {
     scene = new THREE.Scene();
-    scene.background = new THREE.Color('#a9d8e6');
-    scene.fog = new THREE.Fog('#a9d8e6', 90, 300);
+    scene.background = new THREE.Color('#b7dbe6');
+    scene.fog = new THREE.Fog('#b7dbe6', 120, 430);
 
-    camera = new THREE.PerspectiveCamera(50, 1, 0.1, 550);
+    camera = new THREE.PerspectiveCamera(50, 1, 0.1, 640);
     camera.position.set(0, 13, 23);
+
+    /* Calidad adaptada: en móvil se mantiene fluido y en escritorio se
+       activan sombras suaves, antialias y mayor resolución. */
+    const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const highQuality = !coarsePointer && !reducedMotion;
 
     renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: false,
+      antialias: highQuality,
       powerPreference: 'high-performance'
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, highQuality ? 2 : 1.6));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.82;
+    renderer.toneMappingExposure = 1.02;
+    renderer.shadowMap.enabled = highQuality;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     sharedBlock = new THREE.BoxGeometry(2, 2, 2);
-    terrainMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 });
+    terrainMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: 0 });
     foliageMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.94 });
     trunkMaterial = makeMaterial('#ffffff');
     crystalGeometry = new THREE.OctahedronGeometry(0.62, 0);
@@ -230,33 +345,43 @@
       dark: makeMaterial(colors.dark, { roughness: 0.92 })
     }));
 
-    const hemisphere = new THREE.HemisphereLight('#e9fbff', '#53634d', 0.45);
+    const hemisphere = new THREE.HemisphereLight('#dff2ff', '#59694f', 0.72);
     scene.add(hemisphere);
 
-    light = new THREE.DirectionalLight('#fff0ce', 0.62);
-    light.position.set(-32, 54, 30);
+    light = new THREE.DirectionalLight('#fff1cf', 1.08);
+    light.position.set(-60, 88, 52);
+    light.castShadow = highQuality;
+    if (highQuality) {
+      light.shadow.mapSize.set(1536, 1536);
+      const shadowSpan = 62;
+      light.shadow.camera.left = -shadowSpan;
+      light.shadow.camera.right = shadowSpan;
+      light.shadow.camera.top = shadowSpan;
+      light.shadow.camera.bottom = -shadowSpan;
+      light.shadow.camera.near = 20;
+      light.shadow.camera.far = 230;
+      light.shadow.bias = -0.0005;
+      light.shadow.normalBias = 0.035;
+    }
     scene.add(light);
     scene.add(light.target);
 
-    const waterMaterial = makeMaterial('#4e9eaf', {
+    const waterMaterial = makeMaterial('#3f8ea1', {
       transparent: true,
-      opacity: 0.7,
-      roughness: 0.32,
-      metalness: 0.08
+      opacity: 0.84,
+      roughness: 0.16,
+      metalness: 0.34
     });
     water = new THREE.Mesh(new THREE.PlaneGeometry(20000, 20000), waterMaterial);
     water.rotation.x = -Math.PI / 2;
     water.position.y = -0.85;
-    water.receiveShadow = true;
+    water.receiveShadow = highQuality;
     scene.add(water);
 
-    const domeMaterial = new THREE.MeshBasicMaterial({
-      color: '#b9e2ed',
-      side: THREE.BackSide,
-      fog: false
-    });
-    skyDome = new THREE.Mesh(new THREE.SphereGeometry(440, 24, 16), domeMaterial);
+    skyDome = new THREE.Mesh(new THREE.SphereGeometry(540, 32, 20), makeSkyMaterial());
     scene.add(skyDome);
+    sunGlow = makeSunGlow();
+    scene.add(sunGlow);
 
     createClouds();
     players.push(createDragon(0), createDragon(1));
@@ -499,9 +624,14 @@
     const z = 0;
     group.position.set(x, groundAt(x, z), z);
 
+    const shadow = makeContactShadow(1.9);
+    shadow.position.set(x, groundAt(x, z) + 0.22, z);
+    scene.add(shadow);
+
     return {
       id,
       group,
+      shadow,
       velocityX: 0,
       velocityZ: 0,
       velocityY: 0,
@@ -731,6 +861,7 @@
       if (def.id === 'hipo') buildHipo(group);
       else buildAstrid(group);
       group.add(makeNameTag(def.name));
+      const shadow = addGroundShadow(group, 1.05, 0.27);
       scene.add(group);
       npcs3d.push({
         id: def.id,
@@ -741,7 +872,8 @@
         baseY,
         phase: def.id === 'hipo' ? 0 : 1.6,
         distance: Infinity,
-        group
+        group,
+        shadow
       });
     }
   }
@@ -766,6 +898,7 @@
         );
         npc.group.rotation.y = yaw + Math.PI;
         npc.group.scale.setScalar(0.6);
+        if (npc.shadow) npc.shadow.visible = false;
         npc.x = rider.x;
         npc.z = rider.z;
         npc.baseY = npc.group.position.y;
@@ -779,6 +912,7 @@
         continue;
       }
       npc.group.scale.setScalar(0.78);
+      if (npc.shadow) npc.shadow.visible = true;
       npc.group.position.y = npc.baseY + Math.sin(elapsed * 1.7 + npc.phase) * 0.04;
       let targetX = npc.x;
       let targetZ = npc.z;
@@ -805,6 +939,11 @@
     }
 
     nearNpc = playMode !== 'lobby' && nearestDistance < 4.2 ? nearest : null;
+    if (touchTalkButton) {
+      touchTalkButton.classList.toggle('is-ready', Boolean(nearNpc));
+      touchTalkButton.disabled = !nearNpc;
+    }
+    if (touchTalkLabel) touchTalkLabel.textContent = nearNpc ? nearNpc.name : 'HABLAR';
     talkTimer = Math.max(0, talkTimer - dt);
     if (!talkLabel) return;
     if (talkTimer > 0 && talkText) {
@@ -1245,7 +1384,12 @@
     }
     if (mode === 'online-host') inviteStatus.textContent = 'Esperando al jugador 2…';
     if (worldMapButton) worldMapButton.hidden = false;
-    if (worldHint) worldHint.innerHTML += ' · <kbd>Q</kbd>/<kbd>X</kbd> FUEGO · <kbd>M</kbd> MAPA';
+    if (worldHint) worldHint.innerHTML += ' · <kbd>Q</kbd>/<kbd>X</kbd> FUEGO · <kbd>M</kbd> MAPA · <kbd>P</kbd> PAUSA';
+
+    root.classList.add('world3d--playing');
+    root.classList.toggle('world3d--duo', mode === 'local');
+    if (touchFire2Button) touchFire2Button.hidden = mode !== 'local';
+    setWorldPaused(false);
 
     if (mode === 'online-host' || mode === 'online-client') {
       resetRemoteVoice();
@@ -1628,7 +1772,19 @@
       invitePanel.hidden = true;
       networkStatus.textContent = '';
       root.classList.remove('world3d--bot', 'world3d--online-host', 'world3d--online-client');
+      root.classList.remove('world3d--playing', 'world3d--duo');
       playMode = 'lobby';
+      worldPaused = false;
+      if (pausePanel) pausePanel.hidden = true;
+      if (pauseToggle) {
+        pauseToggle.classList.remove('is-active');
+        pauseToggle.setAttribute('aria-pressed', 'false');
+      }
+      if (touchFire2Button) touchFire2Button.hidden = true;
+      if (touchTalkButton) {
+        touchTalkButton.disabled = true;
+        touchTalkButton.classList.remove('is-ready');
+      }
       root.classList.toggle('world3d--touch', navigator.maxTouchPoints > 0 || 'ontouchstart' in window);
       root.setAttribute('aria-hidden', 'false');
       document.body.classList.add('is-world');
@@ -1661,13 +1817,19 @@
   function closeWorld() {
     if (!isOpen) return;
     isOpen = false;
+    worldPaused = false;
     cancelAnimationFrame(frame);
     resetCampaignUi();
     closeOnlineSession();
     heldKeys.clear();
     touchButtons.clear();
     clearControls();
-    root.classList.remove('is-open');
+    if (pausePanel) pausePanel.hidden = true;
+    if (pauseToggle) {
+      pauseToggle.classList.remove('is-active');
+      pauseToggle.setAttribute('aria-pressed', 'false');
+    }
+    root.classList.remove('is-open', 'world3d--playing', 'world3d--duo');
     root.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('is-world');
     window.dragonGame.showTitle();
@@ -1684,6 +1846,36 @@
       input.fly = false;
     }
     root.querySelectorAll('.is-pressed').forEach((button) => button.classList.remove('is-pressed'));
+  }
+
+  /* ---------------- pausa del mundo ---------------- */
+  function setWorldPaused(paused) {
+    if (!isOpen) return;
+    worldPaused = Boolean(paused) && playMode !== 'lobby';
+    if (pauseToggle) {
+      pauseToggle.classList.toggle('is-active', worldPaused);
+      pauseToggle.setAttribute('aria-pressed', String(worldPaused));
+    }
+    if (pausePanel) pausePanel.hidden = !worldPaused;
+    if (worldPaused) {
+      heldKeys.clear();
+      touchButtons.clear();
+      clearControls();
+      if (pauseResumeButton) pauseResumeButton.focus({ preventScroll: true });
+    } else if (campaign) {
+      campaign.attackCd = 0;
+    }
+    lastTime = performance.now();
+  }
+
+  function toggleWorldPause() {
+    if (playMode === 'lobby') return;
+    if (campaignMapOpen) {
+      closeCampaignMap();
+      return;
+    }
+    if (resultPanel && !resultPanel.hidden) return;
+    setWorldPaused(!worldPaused);
   }
 
   function setControl(player, action, enabled) {
@@ -1822,6 +2014,14 @@
     player.group.position.x = player.x;
     player.group.position.z = player.z;
     player.group.position.y += player.grounded ? Math.abs(Math.sin(elapsed * 2.8 + player.id)) * 0.028 : 0;
+
+    if (player.shadow) {
+      const height = Math.max(0, player.group.position.y - floor);
+      const spread = 1 + Math.min(1.5, height * 0.085);
+      player.shadow.position.set(player.x, floor + 0.22, player.z);
+      player.shadow.scale.setScalar(spread);
+      player.shadow.material.opacity = Math.max(0.07, 0.62 - height * 0.05);
+    }
     for (const crystal of crystals) {
       const distance = Math.hypot(crystal.position.x - player.x, crystal.position.z - player.z);
       if (distance < 1.55 && Math.abs(crystal.position.y - player.group.position.y - 0.75) < 2.35) {
@@ -1890,18 +2090,19 @@
     camera.position.lerp(desiredPosition, smooth);
     camera.lookAt(target);
 
-    light.position.set(midpointX - 32, 54, midpointZ + 30);
+    light.position.set(midpointX - 58, 92, midpointZ + 56);
     light.target.position.set(midpointX, 0, midpointZ);
     if (water) water.position.set(midpointX, -0.85, midpointZ);
     if (skyDome) skyDome.position.set(midpointX, 0, midpointZ);
+    if (sunGlow) sunGlow.position.set(midpointX - 310, 205, midpointZ + 300);
 
     const region = biomeAt(midpointX, midpointZ);
-    const targetFog = new THREE.Color(region.grass).lerp(new THREE.Color('#a8d7e5'), 0.58);
+    const targetFog = new THREE.Color(region.grass).lerp(new THREE.Color('#a8d7e5'), 0.62);
     scene.fog.color.lerp(targetFog, Math.min(1, dt * 0.75));
     scene.background.copy(scene.fog.color);
-    skyDome.material.color.copy(scene.fog.color).lerp(new THREE.Color('#e3f7ff'), 0.28);
-    water.material.color.set(region.ground).lerp(new THREE.Color('#317b9c'), 0.72);
-    light.color.set(region.grass).lerp(new THREE.Color('#fff1d2'), 0.65);
+    if (skyDome) skyDome.material.color.copy(scene.fog.color).lerp(new THREE.Color('#ffffff'), 0.6);
+    if (water) water.material.color.set(region.ground).lerp(new THREE.Color('#2d7d99'), 0.76);
+    light.color.set(region.grass).lerp(new THREE.Color('#fff1d2'), 0.7);
     regionLabel.textContent = region.name;
 
     return { midpointX, midpointZ };
@@ -1911,6 +2112,10 @@
     for (const cloud of clouds) {
       cloud.group.position.x = cloud.baseX + Math.sin(elapsed * 0.035 + cloud.phase) * 12;
       cloud.group.position.y = cloud.baseY + Math.sin(elapsed * 0.2 + cloud.phase) * 0.8;
+    }
+    if (water) {
+      water.position.y = -0.85 + Math.sin(elapsed * 0.7) * 0.025;
+      water.material.opacity = 0.84 + Math.sin(elapsed * 0.9) * 0.03;
     }
   }
 
@@ -1990,25 +2195,27 @@
     lastTime = now;
     const elapsed = now / 1000;
 
-    updateKeyboardControls();
-    updateGamepadControls();
-    updateBotControls();
-    if (playMode === 'online-client') updateRemotePlayers(dt);
-    else for (const player of players) updatePlayer(player, dt, elapsed);
-    sendNetworkFrame(dt);
-    const center = updateCamera(dt);
-    buildNearbyChunks();
-    updateClouds(elapsed);
-    updateWildlife(elapsed, dt);
-    updateCrystals(elapsed, dt);
-    updateNpcs(elapsed, dt);
-    updateCampaign(dt, elapsed);
+    if (!worldPaused) {
+      updateKeyboardControls();
+      updateGamepadControls();
+      updateBotControls();
+      if (playMode === 'online-client') updateRemotePlayers(dt);
+      else for (const player of players) updatePlayer(player, dt, elapsed);
+      sendNetworkFrame(dt);
+      const center = updateCamera(dt);
+      buildNearbyChunks();
+      updateClouds(elapsed);
+      updateWildlife(elapsed, dt);
+      updateCrystals(elapsed, dt);
+      updateNpcs(elapsed, dt);
+      updateCampaign(dt, elapsed);
 
-    hudTimer += dt;
-    if (hudTimer >= 0.14) {
-      hudTimer = 0;
-      positionLabel.textContent =
-        `X ${Math.round(center.midpointX)} · Z ${Math.round(center.midpointZ)} · CRISTALES ${crystalsFound}`;
+      hudTimer += dt;
+      if (hudTimer >= 0.14) {
+        hudTimer = 0;
+        positionLabel.textContent =
+          `X ${Math.round(center.midpointX)} · Z ${Math.round(center.midpointZ)} · CRISTALES ${crystalsFound}`;
+      }
     }
 
     renderer.render(scene, camera);
@@ -2016,6 +2223,15 @@
 
   menuButton.addEventListener('click', openWorld);
   exitButton.addEventListener('click', closeWorld);
+  if (pauseToggle) pauseToggle.addEventListener('click', toggleWorldPause);
+  if (pauseResumeButton) pauseResumeButton.addEventListener('click', () => setWorldPaused(false));
+  if (pauseMapButton) {
+    pauseMapButton.addEventListener('click', () => {
+      setWorldPaused(false);
+      if (!campaignMapOpen) toggleCampaignMap();
+    });
+  }
+  if (pauseExitButton) pauseExitButton.addEventListener('click', closeWorld);
   voiceButton.addEventListener('click', () => {
     if (!voice.local) {
       // Sin micrófono (permiso denegado o aún no activado): reintentar.
@@ -2069,7 +2285,7 @@
     if (!isOpen) return;
     const allowed = [
       'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyE', 'Space', 'KeyF', 'KeyR',
-      'KeyM', 'KeyQ', 'KeyX',
+      'KeyM', 'KeyQ', 'KeyX', 'KeyP',
       'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'
     ];
     if (!allowed.includes(event.code)) return;
@@ -2083,11 +2299,24 @@
         hideCampaignResult();
         return;
       }
-      closeWorld();
+      if (event.repeat) return;
+      if (worldPaused) {
+        setWorldPaused(false);
+        return;
+      }
+      if (playMode === 'lobby') {
+        closeWorld();
+        return;
+      }
+      setWorldPaused(true);
+      return;
+    }
+    if (event.code === 'KeyP') {
+      if (!event.repeat) toggleWorldPause();
       return;
     }
     if (event.code === 'KeyM') {
-      if (!event.repeat && (!resultPanel || resultPanel.hidden)) toggleCampaignMap();
+      if (!worldPaused && !event.repeat && (!resultPanel || resultPanel.hidden)) toggleCampaignMap();
       return;
     }
     if (event.code === 'KeyQ' || event.code === 'KeyX') {
@@ -2410,6 +2639,7 @@
     const scale = 0.95 + level.regionIndex * 0.05;
     group.scale.setScalar(scale);
     group.position.set(x, groundAt(x, z), z);
+    addGroundShadow(group, 2.9, 0.21 / scale);
     return {
       kind: 'boss',
       name: level.region.boss,
@@ -2447,6 +2677,7 @@
     const baseY = groundAt(x, z);
     group.position.set(x, baseY, z);
     group.rotation.y = seed * Math.PI * 2;
+    addGroundShadow(group, 1.0);
     return { kind: 'sheep', group, x, z, baseY, phase: seed * 6.28, rescued: false };
   }
 
@@ -2467,6 +2698,7 @@
     addBox(group, helmet, [0, 2.32, -0.2], [0.36, 0.18, 0.08], false);
     group.position.set(x, groundAt(x, z), z);
     group.rotation.y = (x + z) * 0.7;
+    addGroundShadow(group, 0.72);
     return { kind: 'villager', group, x, z };
   }
 
@@ -2761,6 +2993,7 @@
   }
 
   function updateCampaign(dt, elapsed) {
+    freeFireCooldown = Math.max(0, freeFireCooldown - dt);
     if (campaignFlames.length) updateCampaignFlames(dt);
     if (!campaign) return;
     if (campaign.noticeTimer > 0) {
@@ -3171,6 +3404,63 @@
 
   if (worldMapButton) worldMapButton.addEventListener('click', toggleCampaignMap);
   if (campaignStartButton) campaignStartButton.addEventListener('click', openCampaignMap);
+
+  /* Botones táctiles: fuego e interactuar con Hipo o Astrid. */
+  function activeLocalPlayerIndex() {
+    return playMode === 'online-client' ? 1 : 0;
+  }
+
+  function touchFire(playerIndex) {
+    if (worldPaused || playMode === 'lobby') return;
+    if (campaign) {
+      campaignAttack(playerIndex);
+      return;
+    }
+    if (freeFireCooldown > 0) return;
+    freeFireCooldown = 0.5;
+    const player = players[playerIndex] || players[0];
+    if (!player) return;
+    spawnCampaignFlame(player);
+    try {
+      if (window.dragonGame && window.dragonGame.sfx) window.dragonGame.sfx.fire();
+    } catch (e) { /* audio bloqueado */ }
+  }
+
+  if (touchFireButton) {
+    touchFireButton.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      touchFireButton.classList.add('is-pressed');
+      touchFire(activeLocalPlayerIndex());
+    });
+    const releaseFire = () => touchFireButton.classList.remove('is-pressed');
+    touchFireButton.addEventListener('pointerup', releaseFire);
+    touchFireButton.addEventListener('pointercancel', releaseFire);
+    touchFireButton.addEventListener('pointerleave', releaseFire);
+  }
+  if (touchFire2Button) {
+    touchFire2Button.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      touchFire2Button.classList.add('is-pressed');
+      touchFire(1);
+    });
+    const releaseFire2 = () => touchFire2Button.classList.remove('is-pressed');
+    touchFire2Button.addEventListener('pointerup', releaseFire2);
+    touchFire2Button.addEventListener('pointercancel', releaseFire2);
+    touchFire2Button.addEventListener('pointerleave', releaseFire2);
+  }
+  if (touchTalkButton) {
+    touchTalkButton.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      if (worldPaused || playMode === 'lobby') return;
+      touchTalkButton.classList.add('is-pressed');
+      if (nearNpc) talkNpc(nearNpc);
+    });
+    const releaseTalk = () => touchTalkButton.classList.remove('is-pressed');
+    touchTalkButton.addEventListener('pointerup', releaseTalk);
+    touchTalkButton.addEventListener('pointercancel', releaseTalk);
+    touchTalkButton.addEventListener('pointerleave', releaseTalk);
+  }
+
   if (campaignAttackButton1) {
     campaignAttackButton1.addEventListener('pointerdown', (event) => {
       event.preventDefault();

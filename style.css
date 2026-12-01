@@ -1540,7 +1540,7 @@ body.is-world{overflow:hidden}
   border:1px solid rgba(255,209,102,.46);
 }
 .world3d__lobby-button--campaign:hover{background:rgba(255,179,71,.3)}
-.world3d__map{
+.world3d__map-button{
   min-height:36px;
   display:inline-flex;
   align-items:center;
@@ -1555,9 +1555,9 @@ body.is-world{overflow:hidden}
   border-radius:6px;
   cursor:pointer;
 }
-.world3d__map:hover{background:rgba(30,58,80,.92)}
-.world3d__map[hidden]{display:none}
-.world3d__map kbd{
+.world3d__map-button:hover{background:rgba(30,58,80,.92)}
+.world3d__map-button[hidden]{display:none}
+.world3d__map-button kbd{
   padding:1px 4px;
   color:#a5ffe0;
   font:inherit;
@@ -1830,3 +1830,361 @@ body.is-world{overflow:hidden}
   #worldMapCanvas{max-height:46dvh}
 }
 
+
+/* ============================================================
+   ESTILO REALISTA + CONTROLES MÓVILES (mundo 3D)
+   ============================================================ */
+.world3d__pause-toggle{display:none}
+.world3d__pause{
+  position:absolute;
+  inset:0;
+  z-index:5;
+  display:grid;
+  place-items:center;
+  padding:16px;
+  background:radial-gradient(circle at 50% 26%,rgba(24,58,74,.5),rgba(4,13,24,.9));
+  backdrop-filter:blur(10px);
+}
+.world3d__pause[hidden]{display:none}
+.world3d__pause-card{
+  width:min(100%,390px);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:clamp(20px,4vw,30px);
+  color:#fff5da;
+  text-align:center;
+  background:linear-gradient(160deg,rgba(30,62,78,.97),rgba(8,22,34,.99));
+  border:1px solid rgba(190,235,225,.36);
+  border-radius:18px;
+  box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.world3d__pause-card .world3d__title{margin:0;font-size:clamp(13px,3.4vw,18px);letter-spacing:.12em}
+.world3d__pause-sub{margin:0 0 4px;color:rgba(255,248,229,.72);font-size:16px;line-height:1.5}
+.world3d__pause-actions{display:grid;gap:8px;margin-top:2px}
+.world3d__pause-button{
+  min-height:52px;
+  padding:0 14px;
+  color:#f2fbff;
+  font-family:var(--px);
+  font-size:clamp(7px,1.6vw,9px);
+  letter-spacing:.08em;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.035));
+  border:1px solid rgba(201,255,235,.3);
+  border-radius:12px;
+  box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.18);
+  cursor:pointer;
+  transition:transform .08s ease,background .15s ease;
+}
+.world3d__pause-button:hover{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07))}
+.world3d__pause-button:active{transform:translateY(1px) scale(.99)}
+.world3d__pause-button--primary{
+  color:#102135;
+  background:linear-gradient(180deg,#ffe7a8,#ffc85e);
+  border-color:rgba(255,240,190,.85);
+}
+.world3d__pause-button--primary:hover{background:linear-gradient(180deg,#fff2c8,#ffd479)}
+.world3d__pause-button--exit{color:#ffc9c0;border-color:rgba(255,150,130,.4)}
+.world3d__action[hidden]{display:none}
+
+/* --- barra superior táctil: menú a la izquierda, mapa a la derecha --- */
+.world3d--touch .world3d__header{
+  position:fixed;
+  inset:0 0 auto;
+  z-index:6;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px;
+  pointer-events:none;
+}
+.world3d--touch .world3d__header > div:first-child{display:none}
+.world3d--touch .world3d__status{
+  width:100%;
+  max-width:none;
+  flex-wrap:nowrap;
+  justify-content:space-between;
+  gap:8px;
+  pointer-events:none;
+}
+.world3d--touch .world3d__status > *{pointer-events:auto}
+.world3d--touch .world3d__badge{display:none}
+.world3d--touch .world3d__exit{display:none}
+.world3d--touch .world3d__pause-toggle{
+  display:none;
+  place-items:center;
+  width:44px;
+  height:44px;
+  padding:0;
+  color:#eaf7ff;
+  font-family:var(--px);
+  font-size:10px;
+  letter-spacing:0;
+  background:linear-gradient(160deg,rgba(34,68,86,.94),rgba(8,22,34,.92));
+  border:1px solid rgba(190,235,225,.42);
+  border-radius:13px;
+  box-shadow:0 8px 20px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.16);
+  cursor:pointer;
+}
+.world3d--touch.world3d--playing .world3d__pause-toggle{display:grid}
+.world3d--touch .world3d__pause-toggle.is-active{color:#ffd166;border-color:rgba(255,209,102,.7)}
+.world3d--touch .world3d__map-button{
+  margin-left:auto;
+  min-height:44px;
+  min-width:92px;
+  padding:0 16px;
+  color:#f2fbff;
+  font-family:var(--px);
+  font-size:8px;
+  letter-spacing:.08em;
+  background:linear-gradient(160deg,rgba(34,68,86,.94),rgba(8,22,34,.92));
+  border:1px solid rgba(190,235,225,.42);
+  border-radius:13px;
+  box-shadow:0 8px 20px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.world3d--touch .world3d__map-button kbd{display:none}
+.world3d--touch .world3d__voice{
+  min-height:44px;
+  padding:0 12px;
+  font-size:7px;
+  border-radius:13px;
+  background:linear-gradient(160deg,rgba(34,68,86,.94),rgba(8,22,34,.92));
+  border-color:rgba(140,210,255,.42);
+}
+.world3d--touch .world3d__voice.is-live{background:linear-gradient(160deg,rgba(22,86,66,.95),rgba(8,40,34,.95))}
+.world3d--touch .world3d__voice.is-off{background:linear-gradient(160deg,rgba(96,34,38,.95),rgba(40,12,16,.95))}
+
+/* --- mandos táctiles abajo --- */
+.world3d--touch .world3d__pads{
+  display:flex;
+  position:absolute;
+  inset:auto 0 calc(env(safe-area-inset-bottom,0px) + 10px);
+  z-index:4;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:10px;
+  padding:0 12px;
+  pointer-events:none;
+}
+.world3d--touch .world3d__pad{
+  position:relative;
+  inset:auto;
+  display:flex;
+  align-items:flex-end;
+  gap:8px;
+  padding:8px;
+  background:linear-gradient(165deg,rgba(26,56,70,.6),rgba(6,18,28,.78));
+  border:1px solid rgba(190,235,225,.26);
+  border-radius:22px;
+  box-shadow:0 14px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter:blur(10px);
+  pointer-events:auto;
+}
+.world3d--touch .world3d__pad-label{
+  top:-15px;
+  left:16px;
+  display:block;
+  font-family:var(--px);
+  font-size:6px;
+  letter-spacing:.1em;
+  color:rgba(255,255,255,.68);
+  text-shadow:0 1px 4px #000;
+}
+.world3d--touch .world3d__dpad{
+  grid-template-columns:repeat(3,44px);
+  grid-template-rows:repeat(2,44px);
+  gap:5px;
+  padding-top:0;
+}
+.world3d--touch .world3d__dpad button{
+  min-width:44px;
+  min-height:44px;
+  font-size:15px;
+  color:#f2fbff;
+  background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(160,220,210,.08));
+  border:1px solid rgba(226,255,247,.42);
+  border-radius:14px;
+  box-shadow:0 5px 12px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.3);
+  touch-action:none;
+}
+.world3d--touch .world3d__dpad button:active,
+.world3d--touch .world3d__dpad button.is-pressed{
+  background:linear-gradient(180deg,rgba(150,255,215,.7),rgba(80,190,160,.55));
+  transform:translateY(1px) scale(.96);
+}
+.world3d--touch .world3d__pad-actions{display:flex;flex-direction:column;gap:6px}
+.world3d--touch .world3d__jump,
+.world3d--touch .world3d__fly{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1px;
+  min-width:60px;
+  min-height:47px;
+  padding:0;
+  font-family:var(--px);
+  font-size:6px;
+  letter-spacing:.06em;
+  border-radius:16px;
+  box-shadow:0 5px 12px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.28);
+  touch-action:none;
+}
+.world3d--touch .world3d__jump span,
+.world3d--touch .world3d__fly span{font-size:14px;line-height:1}
+.world3d--touch .world3d__jump{
+  color:#ffe7b0;
+  background:linear-gradient(180deg,rgba(255,214,140,.36),rgba(180,110,45,.3));
+  border-color:rgba(255,225,170,.52);
+}
+.world3d--touch .world3d__fly{
+  grid-column:auto;
+  color:#bfffe4;
+  background:linear-gradient(180deg,rgba(140,255,220,.32),rgba(36,132,122,.28));
+  border-color:rgba(170,255,230,.48);
+}
+.world3d--touch .world3d__jump.is-pressed,
+.world3d--touch .world3d__fly.is-pressed{filter:brightness(1.2);transform:translateY(1px) scale(.97)}
+
+/* --- acciones: hablar y fuego --- */
+.world3d--touch .world3d__actions{
+  position:absolute;
+  right:12px;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 14px);
+  display:flex;
+  align-items:flex-end;
+  gap:10px;
+  pointer-events:auto;
+}
+.world3d--touch.world3d--duo .world3d__actions{
+  right:auto;
+  left:50%;
+  transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
+}
+.world3d--touch .world3d__action{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  width:68px;
+  height:68px;
+  padding:0;
+  color:#fff;
+  font-family:var(--px);
+  font-size:6px;
+  letter-spacing:.05em;
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(30,70,60,.42));
+  border:1px solid rgba(220,255,245,.46);
+  border-radius:50%;
+  box-shadow:0 10px 24px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.32);
+  cursor:pointer;
+  touch-action:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .08s ease,filter .15s ease,opacity .2s ease;
+}
+.world3d__action-icon{font-size:21px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.world3d--touch .world3d__action--fire{
+  width:74px;
+  height:74px;
+  background:linear-gradient(180deg,rgba(255,176,96,.62),rgba(150,44,18,.68));
+  border-color:rgba(255,196,130,.66);
+}
+.world3d--touch .world3d__action--fire2{
+  width:54px;
+  height:54px;
+  background:linear-gradient(180deg,rgba(255,160,120,.5),rgba(118,38,26,.62));
+}
+.world3d--touch .world3d__action--talk{
+  opacity:.48;
+  background:linear-gradient(180deg,rgba(126,255,214,.38),rgba(16,96,88,.55));
+  border-color:rgba(160,255,226,.54);
+}
+.world3d--touch .world3d__action--talk.is-ready{opacity:1;animation:worldTalkReady 1.8s ease-in-out infinite}
+.world3d--touch .world3d__action.is-pressed{transform:scale(.94);filter:brightness(1.2)}
+@keyframes worldTalkReady{
+  0%,100%{box-shadow:0 10px 24px rgba(0,0,0,.42),0 0 0 0 rgba(120,255,210,.5)}
+  50%{box-shadow:0 10px 24px rgba(0,0,0,.42),0 0 0 9px rgba(120,255,210,0)}
+}
+.world3d--touch .world3d__talk{
+  bottom:calc(env(safe-area-inset-bottom,0px) + 132px);
+  max-width:min(520px,86vw);
+  font-size:7px;
+  background:linear-gradient(160deg,rgba(16,42,56,.9),rgba(6,18,28,.92));
+  border-color:rgba(190,235,225,.3);
+  border-radius:12px;
+}
+.world3d--touch .world3d__campaign{
+  top:calc(env(safe-area-inset-top,0px) + 64px);
+  left:50%;
+  right:auto;
+  transform:translateX(-50%);
+  width:min(430px,calc(100vw - 24px));
+  padding:8px 10px;
+  background:linear-gradient(160deg,rgba(10,32,44,.9),rgba(5,16,26,.93));
+  border-radius:12px;
+}
+.world3d--touch .world3d__campaign-actions{display:none}
+.world3d--touch .world3d__legend{display:none}
+.world3d--touch .world3d__loading{top:42%}
+
+@media (max-width:640px){
+  .world3d--touch .world3d__pad{padding:6px;gap:6px;border-radius:18px}
+  .world3d--touch .world3d__dpad{grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,38px);gap:4px}
+  .world3d--touch .world3d__dpad button{min-width:38px;min-height:38px;font-size:13px;border-radius:12px}
+  .world3d--touch .world3d__jump,
+  .world3d--touch .world3d__fly{min-width:52px;min-height:42px;border-radius:14px}
+  .world3d--touch .world3d__action{width:58px;height:58px}
+  .world3d--touch .world3d__action--fire{width:66px;height:66px}
+  .world3d__action-icon{font-size:18px}
+  .world3d--touch .world3d__map-button{min-width:76px;min-height:42px;padding:0 10px;font-size:7px}
+  .world3d--touch .world3d__pause-toggle{width:42px;height:42px}
+}
+@media (max-height:430px){
+  .world3d--touch .world3d__dpad{grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:3px}
+  .world3d--touch .world3d__dpad button{min-width:36px;min-height:36px}
+  .world3d--touch .world3d__jump,
+  .world3d--touch .world3d__fly{min-height:38px}
+  .world3d--touch .world3d__action{width:54px;height:54px}
+  .world3d--touch .world3d__action--fire{width:60px;height:60px}
+  .world3d--touch .world3d__campaign{top:calc(env(safe-area-inset-top,0px) + 58px);padding:6px 8px}
+}
+
+/* --- ajuste fino para móviles estrechos --- */
+@media (max-width:560px){
+  .world3d--touch .world3d__pads{gap:6px;padding:0 8px}
+  .world3d--touch .world3d__pad{padding:5px;gap:5px;border-radius:16px}
+  .world3d--touch .world3d__pad-label{top:-13px;left:12px;font-size:5px}
+  .world3d--touch .world3d__dpad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(2,34px);gap:3px}
+  .world3d--touch .world3d__dpad button{min-width:34px;min-height:34px;font-size:12px;border-radius:10px}
+  .world3d--touch .world3d__jump,
+  .world3d--touch .world3d__fly{min-width:44px;min-height:36px;font-size:5px;border-radius:12px}
+  .world3d--touch .world3d__jump span,
+  .world3d--touch .world3d__fly span{font-size:12px}
+  .world3d--touch .world3d__actions{
+    right:auto;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 124px);
+    gap:8px;
+  }
+  .world3d--touch .world3d__action{width:54px;height:54px;font-size:5px}
+  .world3d--touch .world3d__action--fire{width:58px;height:58px}
+  .world3d--touch .world3d__action--fire2{width:44px;height:44px}
+  .world3d--touch .world3d__action-icon{font-size:17px}
+  .world3d--touch .world3d__talk{bottom:calc(env(safe-area-inset-bottom,0px) + 192px);font-size:6px}
+  .world3d--touch .world3d__campaign{top:calc(env(safe-area-inset-top,0px) + 58px);width:calc(100vw - 16px);padding:6px 8px}
+}
+@media (max-width:380px){
+  .world3d--touch .world3d__pads{gap:5px;padding:0 6px}
+  .world3d--touch .world3d__dpad{grid-template-columns:repeat(3,30px);grid-template-rows:repeat(2,30px);gap:2px}
+  .world3d--touch .world3d__dpad button{min-width:30px;min-height:30px;font-size:11px}
+  .world3d--touch .world3d__jump,
+  .world3d--touch .world3d__fly{min-width:40px;min-height:33px}
+  .world3d--touch .world3d__action{width:48px;height:48px}
+  .world3d--touch .world3d__action--fire{width:54px;height:54px}
+  .world3d--touch .world3d__action--fire2{width:40px;height:40px}
+  .world3d--touch .world3d__actions{bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}
+  .world3d--touch .world3d__talk{bottom:calc(env(safe-area-inset-bottom,0px) + 174px)}
+}
+
+/* Los botones ocultos no deben mostrarse en el layout táctil. */
+.world3d--touch .world3d__action[hidden]{display:none}
