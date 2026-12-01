@@ -40,7 +40,8 @@ En el acantilado te acompañan **Hipo** y **Astrid**: pulsalos para hablar con e
 
 Selecciona **MUNDO 3D COOPERATIVO** y elige una modalidad:
 
-- Antes de empezar, elige el aspecto de cada jugador: Chimuelo (negro) o Furia Luminosa (blanca). En modo bot, el compañero usa automáticamente el dragón opuesto; en salas online, quien crea elige el jugador 1 y quien se une el jugador 2.
+- Antes de empezar, elige el aspecto de cada jugador: Chimuelo (negro, ojos verdes y aleta roja) o Furia Luminosa (blanca, ojos cian y brillo rosado). En modo bot, el compañero usa automáticamente el dragón opuesto; en salas online, quien crea elige el jugador 1 y quien se une el jugador 2.
+- Los dragones tienen cuerpo anatómico de dragón: torso con pecho y caderas, cuello largo, hocico con mandíbula y dientes, ojos brillantes, cuernos, orejas, espinas en el lomo, cola larga con aleta y cuatro patas. Las alas tienen brazo, antebrazo, garra y cuatro dedos que sostienen la membrana; aletean de verdad al caminar y al volar.
 - **1 jugador + bot**: explora con un compañero que sigue al jugador 1.
 - **2 jugadores en el mismo dispositivo**: compartan el teclado o conecten dos mandos.
 - **Sala online**: el jugador 1 crea la sala y comparte el código de seis dígitos; el jugador 2 lo escribe para unirse desde otro dispositivo.
@@ -50,6 +51,8 @@ El mundo de bloques se genera al avanzar. Bandadas de aves de colores aletean so
 
 Junto al punto de aparición esperan **Hipo** y **Astrid** como personajes voxel con sus rasgos: el pelo despeinado, el arnés y la pierna protésica de él; la trenza, el pelaje y el hacha de ella. Al acercarte a menos de 4 unidades aparece la indicación **PULSA E · HABLAR CON …**; pulsa `E` o toca el personaje para conversar. Si el regalo está listo recibes **2 peces** para la aventura, con el mismo enfriamiento de 60 segundos que en el santuario.
 
+Al salir del vestíbulo, **Hipo monta a Chimuelo** y **Astrid monta a Furia Luminosa**. Los jinetes van sentados sobre el lomo, giran con el dragón y se sujetan durante el vuelo; para hablar con ellos hay que estar en el suelo y casi quieto. En el vestíbulo siguen de pie para elegir dragón y comenzar la partida.
+
 | Jugador | Moverse | Saltar | Volar |
 | --- | --- | --- | --- |
 | 1 | `W`, `A`, `S`, `D` | `Espacio` | Mantén `F` |
@@ -58,6 +61,17 @@ Junto al punto de aparición esperan **Hipo** y **Astrid** como personajes voxel
 En pantallas táctiles, cada jugador tiene un pad direccional y botones separados para **SALTAR** y mantener **VOLAR**; las teclas se muestran en una leyenda aparte en escritorio para no cubrir la escena ni los controles móviles. También se admiten dos gamepads. El movimiento es relativo a la cámara: cada dragón puede desplazarse en cualquier dirección, y arrastrar el ratón o el dedo sobre el mundo permite orbitar la vista 360° alrededor de los jugadores. Usa `Esc` para volver al menú.
 
 El renderer 3D usa Three.js 0.149.0 y las salas cargan PeerJS 1.5.4 desde jsDelivr cuando se solicitan. La conexión de salas usa PeerJS Cloud para señalización y WebRTC para enlazar los navegadores; la voz viaja por esa misma conexión WebRTC, sin servidores de audio externos. Por ello, el modo online necesita Internet y depende de un servicio externo. GitHub Pages aloja los archivos estáticos del juego, pero no ejecuta el servicio de señalización. No se guardan cuentas ni perfiles en un backend.
+
+## Campaña 3D: 100 niveles
+
+En el vestíbulo del mundo 3D pulsa **MODO CAMPAÑA · 100 NIVELES** (o `M` durante la partida) para abrir el **mapa guía**.
+
+- **Mapa del archipiélago**: 100 lugares repartidos en 10 regiones, unidos por un camino en espiral. Los niveles completados se ven en dorado, los disponibles en verde y los bloqueados en gris. Toca un nivel para ver su región, tipo, recompensa y estado; pulsa **JUGAR NIVEL** para viajar hasta él.
+- **Dos tipos de misión**: cada nivel propone **derrotar a un jefe** (los niveles 5, 10, 15… de cada región) o **rescatar a las ovejas** de los vikingos (el resto). Los jefes tienen vida propia, persiguen al dragón y lo empujan; las ovejas se rescatan acercándose a ellas.
+- **Combate con fuego**: pulsa `Q` (jugador 1) o `X` (jugador 2), o el botón **FUEGO**. La llamarada sale hacia delante del dragón y daña al jefe si está cerca y de frente. Los jefes cayeron al llegar a 0 de vida.
+- **Guía en pantalla**: el HUD muestra nivel, región, objetivo, barra de progreso y una flecha que apunta al jefe u oveja más cercana con la distancia en metros. Un marcador dorado flota sobre el objetivo.
+- **Progreso guardado**: al completar un nivel se desbloquea el siguiente y ganas peces para la aventura (recompensa completa la primera vez y 1 pez al repetir). Todo se guarda en `localStorage` con la clave `dragon.campaign.v1`.
+- **Campaña en local**: se juega en **1 jugador + bot** o **2 jugadores en el mismo dispositivo**; en salas online el mapa se puede consultar, pero la campaña queda desactivada para no desincronizar la partida.
 
 ## Mecánicas
 
@@ -77,7 +91,7 @@ JuegoDragon/
 ├── style.css    Marco arcade, scanlines, tipografías y diseño responsive
 ├── game.js      Motor completo (estado, física, arte, audio, entrada)
 ├── adventure.js Santuario, progresión de dragones y misiones de exploración
-├── world3d.js   Mundo 3D procedural, bot, salas online y controles
+├── world3d.js   Mundo 3D procedural, jinetes, campaña de 100 niveles, bot, salas online y controles
 └── README.md
 ```
 
